@@ -1,0 +1,345 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3f320d91820412419457c202377a84d, type: 3}
+  m_Name: BrainStructureNameDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::BrainStructureNameDatabase
+  entries:
+  - technicalName: Amygdala
+    russianName: "\u041C\u0438\u043D\u0434\u0430\u043B\u0435\u0432\u0438\u0434\u043D\u043E\u0435 \u0442\u0435\u043B\u043E"
+    needsReview: 0
+  - technicalName: Amygdala.L
+    russianName: "\u041C\u0438\u043D\u0434\u0430\u043B\u0435\u0432\u0438\u0434\u043D\u043E\u0435 \u0442\u0435\u043B\u043E (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Amygdala.R
+    russianName: "\u041C\u0438\u043D\u0434\u0430\u043B\u0435\u0432\u0438\u0434\u043D\u043E\u0435 \u0442\u0435\u043B\u043E (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Anterior Commissure
+    russianName: "\u041F\u0435\u0440\u0435\u0434\u043D\u044F\u044F \u0441\u043F\u0430\u0439\u043A\u0430"
+    needsReview: 0
+  - technicalName: Anterior Commissure.M
+    russianName: "\u041F\u0435\u0440\u0435\u0434\u043D\u044F\u044F \u0441\u043F\u0430\u0439\u043A\u0430 (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Basal Nucleus
+    russianName: "[\u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C] \u0411\u0430\u0437\u0430\u043B\u044C\u043D\u043E\u0435 \u044F\u0434\u0440\u043E"
+    needsReview: 1
+  - technicalName: Basal Nucleus.L
+    russianName: "[\u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C] \u0411\u0430\u0437\u0430\u043B\u044C\u043D\u043E\u0435 \u044F\u0434\u0440\u043E (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 1
+  - technicalName: Basal Nucleus.R
+    russianName: "[\u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C] \u0411\u0430\u0437\u0430\u043B\u044C\u043D\u043E\u0435 \u044F\u0434\u0440\u043E (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 1
+  - technicalName: Brain Stem.CL
+    russianName: "\u0421\u0442\u0432\u043E\u043B \u043C\u043E\u0437\u0433\u0430 (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Brain Stem.CR
+    russianName: "\u0421\u0442\u0432\u043E\u043B \u043C\u043E\u0437\u0433\u0430 (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Caudate
+    russianName: "\u0425\u0432\u043E\u0441\u0442\u0430\u0442\u043E\u0435 \u044F\u0434\u0440\u043E"
+    needsReview: 0
+  - technicalName: Caudate.L
+    russianName: "\u0425\u0432\u043E\u0441\u0442\u0430\u0442\u043E\u0435 \u044F\u0434\u0440\u043E (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Caudate.R
+    russianName: "\u0425\u0432\u043E\u0441\u0442\u0430\u0442\u043E\u0435 \u044F\u0434\u0440\u043E (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Cerebellum.CL
+    russianName: "\u041C\u043E\u0437\u0436\u0435\u0447\u043E\u043A (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Cerebellum.CR
+    russianName: "\u041C\u043E\u0437\u0436\u0435\u0447\u043E\u043A (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Choroid plexus of fourth ventricle
+    russianName: "\u0421\u043E\u0441\u0443\u0434\u0438\u0441\u0442\u043E\u0435 \u0441\u043F\u043B\u0435\u0442\u0435\u043D\u0438\u0435 IV \u0436\u0435\u043B\u0443\u0434\u043E\u0447\u043A\u0430"
+    needsReview: 0
+  - technicalName: Choroid plexus of fourth ventricle.M
+    russianName: "\u0421\u043E\u0441\u0443\u0434\u0438\u0441\u0442\u043E\u0435 \u0441\u043F\u043B\u0435\u0442\u0435\u043D\u0438\u0435 IV \u0436\u0435\u043B\u0443\u0434\u043E\u0447\u043A\u0430 (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Choroid plexus of left lateral ventricle
+    russianName: "\u0421\u043E\u0441\u0443\u0434\u0438\u0441\u0442\u043E\u0435 \u0441\u043F\u043B\u0435\u0442\u0435\u043D\u0438\u0435 \u043B\u0435\u0432\u043E\u0433\u043E \u0431\u043E\u043A\u043E\u0432\u043E\u0433\u043E \u0436\u0435\u043B\u0443\u0434\u043E\u0447\u043A\u0430"
+    needsReview: 0
+  - technicalName: Choroid plexus of left lateral ventricle.M
+    russianName: "\u0421\u043E\u0441\u0443\u0434\u0438\u0441\u0442\u043E\u0435 \u0441\u043F\u043B\u0435\u0442\u0435\u043D\u0438\u0435 \u043B\u0435\u0432\u043E\u0433\u043E \u0431\u043E\u043A\u043E\u0432\u043E\u0433\u043E \u0436\u0435\u043B\u0443\u0434\u043E\u0447\u043A\u0430 (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Choroid plexus of right lateral ventricle
+    russianName: "\u0421\u043E\u0441\u0443\u0434\u0438\u0441\u0442\u043E\u0435 \u0441\u043F\u043B\u0435\u0442\u0435\u043D\u0438\u0435 \u043F\u0440\u0430\u0432\u043E\u0433\u043E \u0431\u043E\u043A\u043E\u0432\u043E\u0433\u043E \u0436\u0435\u043B\u0443\u0434\u043E\u0447\u043A\u0430"
+    needsReview: 0
+  - technicalName: Choroid plexus of right lateral ventricle.M
+    russianName: "\u0421\u043E\u0441\u0443\u0434\u0438\u0441\u0442\u043E\u0435 \u0441\u043F\u043B\u0435\u0442\u0435\u043D\u0438\u0435 \u043F\u0440\u0430\u0432\u043E\u0433\u043E \u0431\u043E\u043A\u043E\u0432\u043E\u0433\u043E \u0436\u0435\u043B\u0443\u0434\u043E\u0447\u043A\u0430 (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Cingulate Gyrus
+    russianName: "\u041F\u043E\u044F\u0441\u043D\u0430\u044F \u0438\u0437\u0432\u0438\u043B\u0438\u043D\u0430"
+    needsReview: 0
+  - technicalName: Cingulate Gyrus.L
+    russianName: "\u041F\u043E\u044F\u0441\u043D\u0430\u044F \u0438\u0437\u0432\u0438\u043B\u0438\u043D\u0430 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Cingulate Gyrus.R
+    russianName: "\u041F\u043E\u044F\u0441\u043D\u0430\u044F \u0438\u0437\u0432\u0438\u043B\u0438\u043D\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Claustrum
+    russianName: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430"
+    needsReview: 0
+  - technicalName: Claustrum.L
+    russianName: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Claustrum.R
+    russianName: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Fimbria of hippocampus
+    russianName: "\u0421\u043A\u043B\u0430\u0434\u043A\u0430 \u0433\u0438\u043F\u043F\u043E\u043A\u0430\u043C\u043F\u0430"
+    needsReview: 0
+  - technicalName: Fimbria of hippocampus.L
+    russianName: "\u0421\u043A\u043B\u0430\u0434\u043A\u0430 \u0433\u0438\u043F\u043F\u043E\u043A\u0430\u043C\u043F\u0430 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Fimbria of hippocampus.R
+    russianName: "\u0421\u043A\u043B\u0430\u0434\u043A\u0430 \u0433\u0438\u043F\u043F\u043E\u043A\u0430\u043C\u043F\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Fornix Body
+    russianName: "\u0422\u0435\u043B\u043E \u043C\u043E\u0437\u043E\u043B\u0438\u0441\u0442\u043E\u0433\u043E \u0442\u0435\u043B\u0430"
+    needsReview: 0
+  - technicalName: Fornix Body.L
+    russianName: "\u0422\u0435\u043B\u043E \u043C\u043E\u0437\u043E\u043B\u0438\u0441\u0442\u043E\u0433\u043E \u0442\u0435\u043B\u0430 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Fornix Body.R
+    russianName: "\u0422\u0435\u043B\u043E \u043C\u043E\u0437\u043E\u043B\u0438\u0441\u0442\u043E\u0433\u043E \u0442\u0435\u043B\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Frontal Lobe.CL
+    russianName: "\u041B\u043E\u0431\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Frontal Lobe.CR
+    russianName: "\u041B\u043E\u0431\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Frontal Lobe.L
+    russianName: "\u041B\u043E\u0431\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Frontal Lobe.R
+    russianName: "\u041B\u043E\u0431\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Globus Pallidus
+    russianName: "\u0411\u043B\u0435\u0434\u043D\u044B\u0439 \u0448\u0430\u0440"
+    needsReview: 0
+  - technicalName: Globus Pallidus.L
+    russianName: "\u0411\u043B\u0435\u0434\u043D\u044B\u0439 \u0448\u0430\u0440 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Globus Pallidus.R
+    russianName: "\u0411\u043B\u0435\u0434\u043D\u044B\u0439 \u0448\u0430\u0440 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Hippocampal Formation
+    russianName: "\u0413\u0438\u043F\u043F\u043E\u043A\u0430\u043C\u043F\u0430\u043B\u044C\u043D\u0430\u044F \u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F"
+    needsReview: 0
+  - technicalName: Hippocampal Formation.L
+    russianName: "\u0413\u0438\u043F\u043F\u043E\u043A\u0430\u043C\u043F\u0430\u043B\u044C\u043D\u0430\u044F \u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Hippocampal Formation.R
+    russianName: "\u0413\u0438\u043F\u043F\u043E\u043A\u0430\u043C\u043F\u0430\u043B\u044C\u043D\u0430\u044F \u0444\u043E\u0440\u043C\u0430\u0446\u0438\u044F (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Hypothalamus
+    russianName: "\u0413\u0438\u043F\u043E\u0442\u0430\u043B\u0430\u043C\u0443\u0441"
+    needsReview: 0
+  - technicalName: Hypothalamus.M
+    russianName: "\u0413\u0438\u043F\u043E\u0442\u0430\u043B\u0430\u043C\u0443\u0441 (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Insula
+    russianName: "\u041E\u0441\u0442\u0440\u043E\u0432\u043E\u043A"
+    needsReview: 0
+  - technicalName: Insula.L
+    russianName: "\u041E\u0441\u0442\u0440\u043E\u0432\u043E\u043A (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Insula.R
+    russianName: "\u041E\u0441\u0442\u0440\u043E\u0432\u043E\u043A (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Lamina terminalis
+    russianName: "\u041F\u043B\u0430\u0441\u0442\u0438\u043D\u043A\u0430 \u0442\u0435\u0440\u043C\u0438\u043D\u0430\u043B\u0438\u0441"
+    needsReview: 0
+  - technicalName: Left Brain Stem.M
+    russianName: "\u0421\u0442\u0432\u043E\u043B \u043C\u043E\u0437\u0433\u0430 (\u043B\u0435\u0432\u044B\u0439) (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Left Cerebellum.M
+    russianName: "\u041C\u043E\u0437\u0436\u0435\u0447\u043E\u043A (\u043B\u0435\u0432\u044B\u0439) (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Locus Ceruleus
+    russianName: "\u0421\u0438\u043D\u0435\u0435 \u043F\u044F\u0442\u043D\u043E"
+    needsReview: 0
+  - technicalName: Locus Ceruleus.L
+    russianName: "\u0421\u0438\u043D\u0435\u0435 \u043F\u044F\u0442\u043D\u043E (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Locus Ceruleus.R
+    russianName: "\u0421\u0438\u043D\u0435\u0435 \u043F\u044F\u0442\u043D\u043E (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: MFB
+    russianName: "[\u043F\u0440\u043E\u0432\u0435\u0440\u0438\u0442\u044C] MFB"
+    needsReview: 1
+  - technicalName: Nucleus Accumbens
+    russianName: "\u041F\u0440\u0438\u043B\u0435\u0436\u0430\u0449\u0435\u0435 \u044F\u0434\u0440\u043E"
+    needsReview: 0
+  - technicalName: Nucleus Accumbens.L
+    russianName: "\u041F\u0440\u0438\u043B\u0435\u0436\u0430\u0449\u0435\u0435 \u044F\u0434\u0440\u043E (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Nucleus Accumbens.R
+    russianName: "\u041F\u0440\u0438\u043B\u0435\u0436\u0430\u0449\u0435\u0435 \u044F\u0434\u0440\u043E (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Occipital Lobe.CL
+    russianName: "\u0417\u0430\u0442\u044B\u043B\u043E\u0447\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Occipital Lobe.CR
+    russianName: "\u0417\u0430\u0442\u044B\u043B\u043E\u0447\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Occipital Lobe.L
+    russianName: "\u0417\u0430\u0442\u044B\u043B\u043E\u0447\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Occipital Lobe.R
+    russianName: "\u0417\u0430\u0442\u044B\u043B\u043E\u0447\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Olfactory Tract
+    russianName: "\u041E\u0431\u043E\u043D\u044F\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0442\u0440\u0430\u043A\u0442"
+    needsReview: 0
+  - technicalName: Olfactory Tract.L
+    russianName: "\u041E\u0431\u043E\u043D\u044F\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0442\u0440\u0430\u043A\u0442 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Olfactory Tract.R
+    russianName: "\u041E\u0431\u043E\u043D\u044F\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0442\u0440\u0430\u043A\u0442 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Optic Chiasm
+    russianName: "\u0417\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u0435\u0440\u0435\u043A\u0440\u0451\u0441\u0442"
+    needsReview: 0
+  - technicalName: Optic Chiasm.M
+    russianName: "\u0417\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043F\u0435\u0440\u0435\u043A\u0440\u0451\u0441\u0442 (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Optic Nerve
+    russianName: "\u0417\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043D\u0435\u0440\u0432"
+    needsReview: 0
+  - technicalName: Optic Nerve.L
+    russianName: "\u0417\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043D\u0435\u0440\u0432 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Optic Nerve.R
+    russianName: "\u0417\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u043D\u0435\u0440\u0432 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Optic Tract
+    russianName: "\u0417\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0442\u0440\u0430\u043A\u0442"
+    needsReview: 0
+  - technicalName: Optic Tract.L
+    russianName: "\u0417\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0442\u0440\u0430\u043A\u0442 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Optic Tract.R
+    russianName: "\u0417\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0442\u0440\u0430\u043A\u0442 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Parahippocampus
+    russianName: "\u041F\u0430\u0440\u0430\u0433\u0438\u043F\u043F\u043E\u043A\u0430\u043C\u043F"
+    needsReview: 0
+  - technicalName: Parahippocampus.L
+    russianName: "\u041F\u0430\u0440\u0430\u0433\u0438\u043F\u043F\u043E\u043A\u0430\u043C\u043F (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Parahippocampus.R
+    russianName: "\u041F\u0430\u0440\u0430\u0433\u0438\u043F\u043F\u043E\u043A\u0430\u043C\u043F (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Parietal Lobe.CL
+    russianName: "\u0422\u0435\u043C\u0435\u043D\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Parietal Lobe.CR
+    russianName: "\u0422\u0435\u043C\u0435\u043D\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Parietal Lobe.L
+    russianName: "\u0422\u0435\u043C\u0435\u043D\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Parietal Lobe.R
+    russianName: "\u0422\u0435\u043C\u0435\u043D\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Post-commissural fornix branch
+    russianName: "\u041F\u043E\u0441\u0442\u043A\u043E\u043C\u0438\u0441\u0441\u0443\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u0432\u0435\u0442\u0432\u044C \u0441\u0432\u043E\u0434\u0430"
+    needsReview: 0
+  - technicalName: Post-commissural fornix branch.L
+    russianName: "\u041F\u043E\u0441\u0442\u043A\u043E\u043C\u0438\u0441\u0441\u0443\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u0432\u0435\u0442\u0432\u044C \u0441\u0432\u043E\u0434\u0430 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Post-commissural fornix branch.R
+    russianName: "\u041F\u043E\u0441\u0442\u043A\u043E\u043C\u0438\u0441\u0441\u0443\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u0432\u0435\u0442\u0432\u044C \u0441\u0432\u043E\u0434\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Posterior commissure
+    russianName: "\u0417\u0430\u0434\u043D\u044F\u044F \u0441\u043F\u0430\u0439\u043A\u0430"
+    needsReview: 0
+  - technicalName: Pre-commissural fornix branch
+    russianName: "\u041F\u0440\u0435\u043A\u043E\u043C\u0438\u0441\u0441\u0443\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u0432\u0435\u0442\u0432\u044C \u0441\u0432\u043E\u0434\u0430"
+    needsReview: 0
+  - technicalName: Pre-commissural fornix branch.L
+    russianName: "\u041F\u0440\u0435\u043A\u043E\u043C\u0438\u0441\u0441\u0443\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u0432\u0435\u0442\u0432\u044C \u0441\u0432\u043E\u0434\u0430 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Pre-commissural fornix branch.R
+    russianName: "\u041F\u0440\u0435\u043A\u043E\u043C\u0438\u0441\u0441\u0443\u0440\u0430\u043B\u044C\u043D\u0430\u044F \u0432\u0435\u0442\u0432\u044C \u0441\u0432\u043E\u0434\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Putamen
+    russianName: "\u0421\u043A\u043E\u0440\u043B\u0443\u043F\u0430"
+    needsReview: 0
+  - technicalName: Putamen.L
+    russianName: "\u0421\u043A\u043E\u0440\u043B\u0443\u043F\u0430 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Putamen.R
+    russianName: "\u0421\u043A\u043E\u0440\u043B\u0443\u043F\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Right Brain Stem.M
+    russianName: "\u0421\u0442\u0432\u043E\u043B \u043C\u043E\u0437\u0433\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439) (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Right Cerebellum.M
+    russianName: "\u041C\u043E\u0437\u0436\u0435\u0447\u043E\u043A (\u043F\u0440\u0430\u0432\u044B\u0439) (\u043C\u0435\u0434\u0438\u0430\u043B\u044C\u043D\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Septal Nuclei
+    russianName: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043E\u0447\u043D\u044B\u0435 \u044F\u0434\u0440\u0430"
+    needsReview: 0
+  - technicalName: Septal Nuclei.L
+    russianName: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043E\u0447\u043D\u044B\u0435 \u044F\u0434\u0440\u0430 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Septal Nuclei.R
+    russianName: "\u041F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043E\u0447\u043D\u044B\u0435 \u044F\u0434\u0440\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Septum Pellucidum
+    russianName: "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430"
+    needsReview: 0
+  - technicalName: Septum Pellucidum.L
+    russianName: "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Septum Pellucidum.R
+    russianName: "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u0430\u044F \u043F\u0435\u0440\u0435\u0433\u043E\u0440\u043E\u0434\u043A\u0430 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Temporal Lobe.CL
+    russianName: "\u0412\u0438\u0441\u043E\u0447\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Temporal Lobe.CR
+    russianName: "\u0412\u0438\u0441\u043E\u0447\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u0446\u0435\u043D\u0442\u0440\u0430\u043B\u044C\u043D\u044B\u0439 \u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Temporal Lobe.L
+    russianName: "\u0412\u0438\u0441\u043E\u0447\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Temporal Lobe.R
+    russianName: "\u0412\u0438\u0441\u043E\u0447\u043D\u0430\u044F \u0434\u043E\u043B\u044F (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Thalamus
+    russianName: "\u0422\u0430\u043B\u0430\u043C\u0443\u0441"
+    needsReview: 0
+  - technicalName: Thalamus.L
+    russianName: "\u0422\u0430\u043B\u0430\u043C\u0443\u0441 (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Thalamus.R
+    russianName: "\u0422\u0430\u043B\u0430\u043C\u0443\u0441 (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Ventricle
+    russianName: "\u0416\u0435\u043B\u0443\u0434\u043E\u0447\u0435\u043A"
+    needsReview: 0
+  - technicalName: Ventricle.L
+    russianName: "\u0416\u0435\u043B\u0443\u0434\u043E\u0447\u0435\u043A (\u043B\u0435\u0432\u044B\u0439)"
+    needsReview: 0
+  - technicalName: Ventricle.M1
+    russianName: "\u0416\u0435\u043B\u0443\u0434\u043E\u0447\u0435\u043A (M1)"
+    needsReview: 0
+  - technicalName: Ventricle.M2
+    russianName: "\u0416\u0435\u043B\u0443\u0434\u043E\u0447\u0435\u043A (M2)"
+    needsReview: 0
+  - technicalName: Ventricle.R
+    russianName: "\u0416\u0435\u043B\u0443\u0434\u043E\u0447\u0435\u043A (\u043F\u0440\u0430\u0432\u044B\u0439)"
+    needsReview: 0
