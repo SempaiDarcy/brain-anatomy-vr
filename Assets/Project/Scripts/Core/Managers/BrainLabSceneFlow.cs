@@ -68,8 +68,21 @@ public static class BrainLabSceneFlow
             if (rig != null) rig.transform.position = new Vector3(0f, 0f, -1.4f);
         }
 
+        BrainLabAudio.EnsureExists();
         CreateBoard(hub);
+        if (!hub)
+            BrainLabPerformanceBoard.Create(new Vector3(-2.45f, 1.55f, 7.6f), new Vector3(0f, 1.5f, 7.6f));
+        BrainLabAtmosphere.Build(hub);
+        AddButtonSounds();
     }
+
+    static void AddButtonSounds()
+    {
+        foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            button.onClick.AddListener(() => BrainLabAudio.PlayUi(BrainLabSound.Click));
+    }
+
+    static string BoardText() => BrainLabBestTime.DisplayText() + "\n<size=75%>" + BrainLabProgress.SummaryText() + "</size>";
 
     static void AddMovementVignette(GameObject rig)
     {
@@ -105,7 +118,7 @@ public static class BrainLabSceneFlow
     {
         var board = new GameObject(BoardName, typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(TrackedDeviceGraphicRaycaster), typeof(Image));
         var rect = board.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(600f, 260f);
+        rect.sizeDelta = new Vector2(600f, 340f);
         rect.localScale = Vector3.one * 0.0015f;
         rect.position = hub ? new Vector3(1.25f, 1.5f, -3.9f) : new Vector3(1.3f, 1.5f, 6.2f);
         var eye = GameObject.Find("Main Camera");
@@ -121,7 +134,7 @@ public static class BrainLabSceneFlow
         var label = new GameObject("BestTimeText", typeof(RectTransform), typeof(TextMeshProUGUI));
         label.transform.SetParent(board.transform, false);
         var labelRect = label.GetComponent<RectTransform>();
-        labelRect.anchorMin = new Vector2(0.05f, hub ? 0.08f : 0.38f);
+        labelRect.anchorMin = new Vector2(0.05f, hub ? 0.06f : 0.3f);
         labelRect.anchorMax = new Vector2(0.95f, 0.95f);
         labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
         var text = label.GetComponent<TextMeshProUGUI>();
@@ -129,7 +142,7 @@ public static class BrainLabSceneFlow
         text.alignment = TextAlignmentOptions.Center;
         text.color = Color.white;
         if (existing != null) text.font = existing.font;
-        text.text = BrainLabBestTime.DisplayText();
+        text.text = BoardText();
 
         if (!hub)
         {
@@ -137,7 +150,7 @@ public static class BrainLabSceneFlow
             buttonObject.transform.SetParent(board.transform, false);
             var buttonRect = buttonObject.GetComponent<RectTransform>();
             buttonRect.anchorMin = new Vector2(0.1f, 0.06f);
-            buttonRect.anchorMax = new Vector2(0.9f, 0.34f);
+            buttonRect.anchorMax = new Vector2(0.9f, 0.26f);
             buttonRect.offsetMin = buttonRect.offsetMax = Vector2.zero;
             buttonObject.GetComponent<Image>().color = new Color(0.16f, 0.42f, 0.72f);
             buttonObject.GetComponent<Button>().onClick.AddListener(() => SceneManager.LoadScene(HubScene));
@@ -160,6 +173,6 @@ public static class BrainLabSceneFlow
     {
         var board = GameObject.Find(BoardName);
         var text = board != null ? board.transform.Find("BestTimeText") : null;
-        if (text != null) text.GetComponent<TextMeshProUGUI>().text = BrainLabBestTime.DisplayText();
+        if (text != null) text.GetComponent<TextMeshProUGUI>().text = BoardText();
     }
 }

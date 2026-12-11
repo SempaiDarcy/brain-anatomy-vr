@@ -125,16 +125,21 @@ public class BrainLabFindTask : MonoBehaviour
             {
                 _completed = true;
                 _finishedTime = Time.realtimeSinceStartup - _startedAt;
+                BrainLabProgress.RecordCompletion(_isTimed, _mistakes);
+                BrainLabAudio.PlayAt(BrainLabSound.Complete, part.transform.position);
+                BrainLabHaptics.Success();
                 if (_isTimed && _activeSteps.Length == 5)
                 {
                     BrainLabBestTime.Record(_finishedTime);
-                    BrainLabSceneFlow.RefreshBoards();
                 }
+                BrainLabSceneFlow.RefreshBoards();
                 SetFeedback($"Ошибки: {_mistakes}", new Color(0.22f, 0.28f, 0.36f));
             }
             else
             {
                 SetFeedback("Верно. Найдите следующую структуру.", new Color(0.13f, 0.40f, 0.28f));
+                BrainLabAudio.PlayAt(BrainLabSound.Correct, part.transform.position);
+                BrainLabHaptics.Success();
             }
 
             ShowCurrent();
@@ -142,6 +147,8 @@ public class BrainLabFindTask : MonoBehaviour
         }
 
         _mistakes++;
+        BrainLabAudio.PlayAt(BrainLabSound.Wrong, part.transform.position);
+        BrainLabHaptics.Error();
         var selected = brainManager != null
             ? brainManager.GetDisplayName(part.TechnicalName)
             : part.TechnicalName;

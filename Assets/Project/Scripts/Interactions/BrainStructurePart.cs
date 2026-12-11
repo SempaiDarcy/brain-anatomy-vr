@@ -69,6 +69,8 @@ public class BrainStructurePart : MonoBehaviour
 
     void OnHoverEntered(HoverEnterEventArgs args)
     {
+        if (!_grabInteractable.isSelected)
+            BrainLabAudio.PlayAt(BrainLabSound.Hover, transform.position, 0.5f);
         _manager?.SetHighlightedPart(this);
         _manager?.ShowLabelFor(this);
     }
@@ -86,6 +88,8 @@ public class BrainStructurePart : MonoBehaviour
     {
         StopReturnAnimation();
         DetachForGrab();
+        BrainLabAudio.PlayAt(BrainLabSound.Grab, transform.position);
+        BrainLabProgress.MarkStudied(TechnicalName);
         _manager?.SetHighlightedPart(this);
         _manager?.ShowLabelFor(this);
         _manager?.NotifyPartChosen(this);
@@ -93,6 +97,7 @@ public class BrainStructurePart : MonoBehaviour
 
     void OnSelectExited(SelectExitEventArgs args)
     {
+        BrainLabAudio.PlayAt(BrainLabSound.Release, transform.position, 0.6f);
         if (ShouldAutoReturn())
             StartReturnAnimation();
         else

@@ -20,9 +20,11 @@ public class BrainLabSceneBootstrap : MonoBehaviour
         {
             foreach (var part in existing)
                 brainManager.RegisterPart(part);
+            BrainLabProgress.SetTotalStructures(brainManager.Parts.Count);
             return;
         }
 
         BrainLabPartConfigurator.ConfigureStructureParts(mainBrainRoot, brainManager);
+        BrainLabProgress.SetTotalStructures(brainManager.Parts.Count);
     }
 }

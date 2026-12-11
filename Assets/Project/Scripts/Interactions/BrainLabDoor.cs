@@ -16,12 +16,19 @@ public sealed class BrainLabDoor : MonoBehaviour
             _closedLocalPosition = doorLeaf.localPosition;
     }
 
+    public event System.Action<bool> Toggled;
+
+    public bool IsOpen => _isOpen;
+
     public void ToggleDoor() => SetOpen(!_isOpen);
 
     public void SetOpen(bool open)
     {
         _isOpen = open;
         StopAllCoroutines();
+        if (doorLeaf != null)
+            BrainLabAudio.PlayAt(BrainLabSound.Door, doorLeaf.position);
+        Toggled?.Invoke(open);
         if (doorLeaf != null)
             StartCoroutine(AnimateDoor(open ? _closedLocalPosition + openOffset : _closedLocalPosition));
     }
