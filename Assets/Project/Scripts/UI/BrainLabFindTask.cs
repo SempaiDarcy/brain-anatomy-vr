@@ -17,7 +17,11 @@ public class BrainLabFindTask : MonoBehaviour
     }
 
     [SerializeField] BrainModelManager brainManager;
+    [Tooltip("Three-part guided search.")]
     [SerializeField] Step[] steps;
+    [Tooltip("Five-part timed search.")]
+    [SerializeField] Step[] speedSteps;
+    [SerializeField] Canvas taskCanvas;
     [SerializeField] TextMeshProUGUI titleText;
     [SerializeField] TextMeshProUGUI progressText;
     [SerializeField] TextMeshProUGUI promptText;
@@ -25,7 +29,13 @@ public class BrainLabFindTask : MonoBehaviour
     [SerializeField] Button restartButton;
 
     int _index;
+    int _mistakes;
     bool _completed;
+    bool _started;
+    bool _isTimed;
+    float _startedAt;
+    float _finishedTime;
+    Step[] _activeSteps;
 
     void Start()
     {
@@ -35,7 +45,11 @@ public class BrainLabFindTask : MonoBehaviour
         if (restartButton != null)
             restartButton.onClick.AddListener(Restart);
 
-        ShowCurrent();
+        if (taskCanvas == null)
+            taskCanvas = GetComponent<Canvas>();
+
+        if (taskCanvas != null)
+            taskCanvas.enabled = false;
     }
 
     void OnDestroy()
@@ -49,48 +63,98 @@ public class BrainLabFindTask : MonoBehaviour
 
     public void Restart()
     {
+        if (!_started)
+            return;
+
+        BeginChallenge(_isTimed ? speedSteps : steps, _isTimed);
+    }
+
+    public void StartStandardChallenge() => BeginChallenge(steps, timed: false);
+
+    public void StartSpeedChallenge() => BeginChallenge(speedSteps, timed: true);
+
+    void BeginChallenge(Step[] challengeSteps, bool timed)
+    {
+        _activeSteps = ShuffleSteps(challengeSteps);
+        _isTimed = timed;
+        _started = _activeSteps != null && _activeSteps.Length > 0;
         _index = 0;
+        _mistakes = 0;
         _completed = false;
-        SetFeedback("Выберите структуру на модели.", new Color(0.9f, 0.94f, 1f));
+        _finishedTime = 0f;
+        _startedAt = Time.realtimeSinceStartup;
+
+        if (taskCanvas != null)
+            taskCanvas.enabled = _started;
+
+        if (!_started)
+        {
+            SetFeedback("В модели нет структур для этого режима.", new Color(1f, 0.8f, 0.7f));
+            return;
+        }
+
+        SetFeedback("Наведите луч контроллера на часть мозга и нажмите кнопку захвата.", new Color(0.22f, 0.28f, 0.36f));
         ShowCurrent();
+    }
+
+    static Step[] ShuffleSteps(Step[] steps)
+    {
+        if (steps == null)
+            return Array.Empty<Step>();
+
+        var shuffled = (Step[])steps.Clone();
+        for (var i = shuffled.Length - 1; i > 0; i--)
+        {
+            var j = UnityEngine.Random.Range(0, i + 1);
+            (shuffled[i], shuffled[j]) = (shuffled[j], shuffled[i]);
+        }
+
+        return shuffled;
     }
 
     void OnPartChosen(BrainStructurePart part)
     {
-        if (_completed || part == null || steps == null || _index >= steps.Length)
+        if (!_started || _completed || part == null || _activeSteps == null || _index >= _activeSteps.Length)
             return;
 
-        var step = steps[_index];
+        var step = _activeSteps[_index];
         if (Matches(part.TechnicalName, step.technicalBase))
         {
             _index++;
-            if (_index >= steps.Length)
+            if (_index >= _activeSteps.Length)
             {
                 _completed = true;
-                SetFeedback("Верно. Задание выполнено: вы нашли все три структуры.", new Color(0.75f, 0.95f, 0.8f));
+                _finishedTime = Time.realtimeSinceStartup - _startedAt;
+                if (_isTimed && _activeSteps.Length == 5)
+                {
+                    BrainLabBestTime.Record(_finishedTime);
+                    BrainLabSceneFlow.RefreshBoards();
+                }
+                SetFeedback($"Ошибки: {_mistakes}", new Color(0.22f, 0.28f, 0.36f));
             }
             else
             {
-                SetFeedback("Верно. Переходим к следующей структуре.", new Color(0.75f, 0.95f, 0.8f));
+                SetFeedback("Верно. Найдите следующую структуру.", new Color(0.13f, 0.40f, 0.28f));
             }
 
             ShowCurrent();
             return;
         }
 
+        _mistakes++;
         var selected = brainManager != null
             ? brainManager.GetDisplayName(part.TechnicalName)
             : part.TechnicalName;
         var hint = string.IsNullOrWhiteSpace(step.hint) ? string.Empty : " " + step.hint;
-        SetFeedback($"Пока не то. Выбрано: {selected}.{hint}", new Color(1f, 0.9f, 0.72f));
+        SetFeedback($"Пока не то. Выбрано: {selected}.{hint}", new Color(0.58f, 0.24f, 0.14f));
     }
 
     void ShowCurrent()
     {
         if (titleText != null)
-            titleText.text = "Анатомическая лаборатория";
+            titleText.text = _completed ? "Результат поиска" : _isTimed ? "Поиск на скорость" : "Анатомическая лаборатория";
 
-        if (steps == null || steps.Length == 0)
+        if (_activeSteps == null || _activeSteps.Length == 0)
         {
             if (progressText != null)
                 progressText.text = "Задание недоступно";
@@ -102,20 +166,18 @@ public class BrainLabFindTask : MonoBehaviour
         if (_completed)
         {
             if (progressText != null)
-                progressText.text = $"Готово: {steps.Length} из {steps.Length}";
+                progressText.text = $"Готово: {_activeSteps.Length} из {_activeSteps.Length}";
             if (promptText != null)
-                promptText.text = "Все структуры найдены. Можно начать задание заново.";
+                promptText.text = $"Время: {FormatDuration(_finishedTime)}";
             return;
         }
 
-        var step = steps[Mathf.Clamp(_index, 0, steps.Length - 1)];
+        var step = _activeSteps[Mathf.Clamp(_index, 0, _activeSteps.Length - 1)];
         if (progressText != null)
-            progressText.text = $"Задание {_index + 1} из {steps.Length}";
+            progressText.text = $"Задание {_index + 1} из {_activeSteps.Length}";
         if (promptText != null)
             promptText.text = $"Найдите: {step.russianName}";
 
-        if (_index == 0 && feedbackText != null && string.IsNullOrEmpty(feedbackText.text))
-            SetFeedback("Выберите структуру на модели.", new Color(0.9f, 0.94f, 1f));
     }
 
     void SetFeedback(string message, Color color)
@@ -125,6 +187,12 @@ public class BrainLabFindTask : MonoBehaviour
 
         feedbackText.text = message;
         feedbackText.color = color;
+    }
+
+    static string FormatDuration(float seconds)
+    {
+        var duration = TimeSpan.FromSeconds(Mathf.Max(0f, seconds));
+        return $"{(int)duration.TotalMinutes:00}:{duration.Seconds:00}.{duration.Milliseconds / 100:0}";
     }
 
     public static bool Matches(string technicalName, string technicalBase)

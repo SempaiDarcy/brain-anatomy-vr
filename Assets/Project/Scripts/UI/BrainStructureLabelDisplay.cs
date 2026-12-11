@@ -37,12 +37,13 @@ public class BrainStructureLabelDisplay : MonoBehaviour
         if (cam == null)
             return;
 
-        // Canvas faces its +Z. Point that side at the user so the caption is not mirrored.
+        // World-space UI graphics face the Canvas' -Z side. Turn that side toward the camera
+        // so the caption is read from the front instead of appearing mirrored from behind.
         var toCamera = cam.transform.position - transform.position;
         if (toCamera.sqrMagnitude < 0.0001f)
             return;
 
-        var targetRotation = Quaternion.LookRotation(toCamera.normalized, Vector3.up);
+        var targetRotation = Quaternion.LookRotation(-toCamera.normalized, Vector3.up);
         transform.rotation = snap
             ? targetRotation
             : Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * billboardSmoothing);
