@@ -141,7 +141,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         RenderSettings.fogEndDistance = 28f;
 
         var replacements = new Dictionary<Material, Material>();
-        foreach (var renderer in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+        foreach (var renderer in FindObjectsByType<MeshRenderer>())
         {
             var source = renderer.sharedMaterial;
             if (source == null)
@@ -333,7 +333,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         _hallZone.Entered += () => StartCoroutine(RevealHall(true));
 
         // Fallback: if the trigger is never crossed (for example a teleport straight past it), light up after the door opens.
-        var door = FindFirstObjectByType<BrainLabDoor>();
+        var door = FindAnyObjectByType<BrainLabDoor>();
         if (door != null)
             door.Toggled += open =>
             {
@@ -485,7 +485,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         labelRect.anchorMax = Vector2.one;
         labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
         var text = label.GetComponent<TMPro.TextMeshProUGUI>();
-        var font = FindFirstObjectByType<TMPro.TextMeshProUGUI>();
+        var font = FindAnyObjectByType<TMPro.TextMeshProUGUI>();
         if (font != null && font != text)
             text.font = font.font;
         text.text = value;

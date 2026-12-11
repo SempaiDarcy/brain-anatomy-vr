@@ -78,7 +78,7 @@ public static class BrainLabSceneFlow
 
     static void AddButtonSounds()
     {
-        foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include))
             button.onClick.AddListener(() => BrainLabAudio.PlayUi(BrainLabSound.Click));
     }
 
@@ -136,7 +136,7 @@ public static class BrainLabSceneFlow
         canvas.worldCamera = eye != null ? eye.GetComponent<Camera>() : Camera.main;
         board.GetComponent<Image>().color = new Color(0.08f, 0.16f, 0.25f, 0.96f);
 
-        var existing = Object.FindFirstObjectByType<TextMeshProUGUI>();
+        var existing = Object.FindAnyObjectByType<TextMeshProUGUI>();
         var label = new GameObject("BestTimeText", typeof(RectTransform), typeof(TextMeshProUGUI));
         label.transform.SetParent(board.transform, false);
         var labelRect = label.GetComponent<RectTransform>();

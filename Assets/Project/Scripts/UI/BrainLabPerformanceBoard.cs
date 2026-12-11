@@ -46,7 +46,7 @@ public sealed class BrainLabPerformanceBoard : MonoBehaviour
         canvas.worldCamera = Camera.main;
         board.GetComponent<Image>().color = new Color(0.05f, 0.09f, 0.16f, 0.94f);
 
-        var font = FindFirstObjectByType<TextMeshProUGUI>()?.font;
+        var font = FindAnyObjectByType<TextMeshProUGUI>()?.font;
 
         var label = new GameObject("FpsText", typeof(RectTransform), typeof(TextMeshProUGUI));
         label.transform.SetParent(board.transform, false);

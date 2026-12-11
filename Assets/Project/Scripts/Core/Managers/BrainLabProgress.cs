@@ -99,6 +99,9 @@ public static class BrainLabProgress
         Save();
     }
 
+    /// <summary>Forgets the in-memory copy so the next read comes from PlayerPrefs again.</summary>
+    public static void ResetCache() => _data = null;
+
     public static void ResetAll()
     {
         _data = new Data();

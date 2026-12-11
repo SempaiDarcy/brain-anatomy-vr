@@ -37,7 +37,7 @@ public sealed class BrainLabAudio : MonoBehaviour
 
     public static void EnsureExists()
     {
-        if (_instance != null)
+        if (_instance != null || !Application.isPlaying)
             return;
 
         var go = new GameObject("BrainLabAudio");
@@ -106,6 +106,9 @@ public sealed class BrainLabAudio : MonoBehaviour
     public static void PlayAt(BrainLabSound sound, Vector3 position, float volume = 1f)
     {
         EnsureExists();
+        if (_instance == null)
+            return;
+
         var clip = _instance.GetClip(sound);
         if (clip == null)
             return;
@@ -121,6 +124,9 @@ public sealed class BrainLabAudio : MonoBehaviour
     public static void PlayUi(BrainLabSound sound, float volume = 0.8f)
     {
         EnsureExists();
+        if (_instance == null)
+            return;
+
         var clip = _instance.GetClip(sound);
         if (clip != null)
             _instance._ui.PlayOneShot(clip, volume);

@@ -20,7 +20,7 @@ public sealed class BrainLabToast : MonoBehaviour
     public static void Show(string title, string body)
     {
         var camera = Camera.main;
-        if (camera == null)
+        if (camera == null || !Application.isPlaying)
             return;
 
         if (_current != null)
@@ -55,7 +55,7 @@ public sealed class BrainLabToast : MonoBehaviour
         accent.GetComponent<Image>().color = new Color(0.35f, 0.85f, 1f);
         accent.GetComponent<Image>().raycastTarget = false;
 
-        var font = FindFirstObjectByType<TextMeshProUGUI>()?.font;
+        var font = FindAnyObjectByType<TextMeshProUGUI>()?.font;
         CreateText(go.transform, "Title", title, 44f, FontStyles.Bold, new Color(0.55f, 0.9f, 1f), new Vector2(0.05f, 0.52f), new Vector2(0.97f, 0.94f), font);
         CreateText(go.transform, "Body", body, 30f, FontStyles.Normal, new Color(0.9f, 0.94f, 1f), new Vector2(0.05f, 0.08f), new Vector2(0.97f, 0.52f), font);
 

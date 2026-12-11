@@ -30,13 +30,13 @@ public static class BrainLabOptimizer
         if (!Enabled)
         {
             // Baseline for measurement: every interior light casts soft shadows.
-            foreach (var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            foreach (var light in Object.FindObjectsByType<Light>())
                 if (light.type == LightType.Point && light.name.StartsWith("Lab Light"))
                     light.shadows = LightShadows.Soft;
             return;
         }
 
-        foreach (var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+        foreach (var light in Object.FindObjectsByType<Light>())
         {
             if (light.type != LightType.Point)
                 continue;
