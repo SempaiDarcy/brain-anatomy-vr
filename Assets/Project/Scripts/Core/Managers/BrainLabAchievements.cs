@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+
+/// <summary>
+/// Achievements unlocked by learning activity. Saved in PlayerPrefs, shown with a toast when unlocked
+/// and listed on the board in the hub.
+/// </summary>
+public static class BrainLabAchievements
+{
+    const string KeyPrefix = "BrainAnatomy.Achievement.";
+
+    public enum Id
+    {
+        FirstTouch,
+        Explorer,
+        Anatomist,
+        Flawless,
+        Sprinter,
+        Expert,
+        Traveller
+    }
+
+    sealed class Definition
+    {
+        public readonly string Title;
+        public readonly string Description;
+
+        public Definition(string title, string description)
+        {
+            Title = title;
+            Description = description;
+        }
+    }
+
+    static readonly Dictionary<Id, Definition> Definitions = new()
+    {
+        { Id.FirstTouch, new Definition("Первое касание", "Возьмите в руку любую структуру мозга") },
+        { Id.Explorer, new Definition("Исследователь", "Изучите 10 разных структур") },
+        { Id.Anatomist, new Definition("Анатом", "Изучите все структуры модели") },
+        { Id.Flawless, new Definition("Без ошибок", "Пройдите задание ни разу не ошибившись") },
+        { Id.Sprinter, new Definition("Спринтер", "Найдите 5 структур быстрее, чем за 60 секунд") },
+        { Id.Expert, new Definition("Эксперт", "Пройдите оба режима поиска") },
+        { Id.Traveller, new Definition("Путешественник", "Войдите в лабораторию через портал") }
+    };
+
+    public static event Action<Id> Unlocked;
+
+    public static int Total => Definitions.Count;
+
+    public static bool IsUnlocked(Id id) => PlayerPrefs.GetInt(KeyPrefix + id, 0) == 1;
+
+    public static int UnlockedCount
+    {
+        get
+        {
+            var count = 0;
+            foreach (Id id in Enum.GetValues(typeof(Id)))
+                if (IsUnlocked(id))
+                    count++;
+            return count;
+        }
+    }
+
+    public static void Unlock(Id id)
+    {
+        if (IsUnlocked(id))
+            return;
+
+        PlayerPrefs.SetInt(KeyPrefix + id, 1);
+        PlayerPrefs.Save();
+
+        var definition = Definitions[id];
+        BrainLabAudio.PlayUi(BrainLabSound.Zone, 0.8f);
+        BrainLabToast.Show("Достижение: " + definition.Title, definition.Description);
+        Unlocked?.Invoke(id);
+        BrainLabSceneFlow.RefreshBoards();
+    }
+
+    /// <summary>Called after a structure was studied.</summary>
+    public static void OnStudied(int studied, int total)
+    {
+        if (studied >= 1)
+            Unlock(Id.FirstTouch);
+        if (studied >= 10)
+            Unlock(Id.Explorer);
+        if (total > 0 && studied >= total)
+            Unlock(Id.Anatomist);
+    }
+
+    /// <summary>Called when a search challenge is finished.</summary>
+    public static void OnChallengeCompleted(bool timed, int mistakes, float seconds, int guidedTotal, int speedTotal)
+    {
+        if (mistakes == 0)
+            Unlock(Id.Flawless);
+        if (timed && seconds < 60f)
+            Unlock(Id.Sprinter);
+        if (guidedTotal > 0 && speedTotal > 0)
+            Unlock(Id.Expert);
+    }
+
+    public static string ListText()
+    {
+        var builder = new StringBuilder();
+        builder.Append($"ДОСТИЖЕНИЯ {UnlockedCount}/{Total}\n");
+        foreach (var pair in Definitions)
+        {
+            var mark = IsUnlocked(pair.Key) ? "<color=#7FE3FF>✔</color>" : "<color=#5A6680>○</color>";
+            builder.Append($"{mark} {pair.Value.Title}\n");
+        }
+
+        return builder.ToString().TrimEnd();
+    }
+
+    public static void ResetAll()
+    {
+        foreach (Id id in Enum.GetValues(typeof(Id)))
+            PlayerPrefs.DeleteKey(KeyPrefix + id);
+        PlayerPrefs.Save();
+    }
+}

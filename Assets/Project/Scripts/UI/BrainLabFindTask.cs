@@ -126,6 +126,7 @@ public class BrainLabFindTask : MonoBehaviour
                 _completed = true;
                 _finishedTime = Time.realtimeSinceStartup - _startedAt;
                 BrainLabProgress.RecordCompletion(_isTimed, _mistakes);
+                BrainLabAchievements.OnChallengeCompleted(_isTimed && _activeSteps.Length == 5, _mistakes, _finishedTime, BrainLabProgress.GuidedCompleted, BrainLabProgress.SpeedCompleted);
                 BrainLabAudio.PlayAt(BrainLabSound.Complete, part.transform.position);
                 BrainLabHaptics.Success();
                 if (_isTimed && _activeSteps.Length == 5)
@@ -208,6 +209,10 @@ public class BrainLabFindTask : MonoBehaviour
             return false;
 
         if (string.Equals(technicalName, technicalBase, StringComparison.Ordinal))
+            return true;
+
+        // Medial halves are named "Left Cerebellum.M" / "Right Brain Stem.M": they belong to the same structure.
+        if (string.Equals(BrainLabProgress.StructureKey(technicalName), technicalBase, StringComparison.Ordinal))
             return true;
 
         return technicalName.StartsWith(technicalBase + ".", StringComparison.Ordinal);

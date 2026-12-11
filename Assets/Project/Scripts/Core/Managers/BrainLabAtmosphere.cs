@@ -276,6 +276,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
 
     IEnumerator PortalRoutine(Vector3 position)
     {
+        BrainLabAchievements.Unlock(BrainLabAchievements.Id.Traveller);
         BrainLabAudio.PlayAt(BrainLabSound.Portal, position);
         BrainLabToast.Show("Переход в лабораторию", "Анатомический зал загружается...");
         yield return new WaitForSeconds(1.4f);

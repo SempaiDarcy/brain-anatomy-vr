@@ -10,7 +10,8 @@ using UnityEngine;
 public static class BrainLabProgress
 {
     const string Key = "BrainAnatomy.Progress.v1";
-    static readonly Regex DuplicateSuffix = new(@"\.\d+$");
+    static readonly Regex SideSuffix = new(@"\.[A-Za-z0-9]+$");
+    static readonly Regex SidePrefix = new(@"^(Left|Right) ");
 
     [Serializable]
     class Data
@@ -38,6 +39,8 @@ public static class BrainLabProgress
     }
 
     public static int StudiedCount => Current.studied.Count;
+    public static int GuidedCompleted => Current.guidedCompleted;
+    public static int SpeedCompleted => Current.speedCompleted;
     public static int TotalStructures => Current.totalStructures;
 
     public static void SetTotalStructures(int total)
@@ -49,18 +52,39 @@ public static class BrainLabProgress
         Save();
     }
 
-    public static string NormalizeName(string technicalName) =>
-        string.IsNullOrEmpty(technicalName) ? string.Empty : DuplicateSuffix.Replace(technicalName, string.Empty);
+    /// <summary>
+    /// Anatomical structure a mesh belongs to: "Frontal Lobe.L" and "Frontal Lobe.CR" give "Frontal Lobe",
+    /// "Left Cerebellum.M" gives "Cerebellum". Left and right halves count as one structure.
+    /// </summary>
+    public static string StructureKey(string technicalName)
+    {
+        if (string.IsNullOrEmpty(technicalName))
+            return string.Empty;
+
+        var name = SideSuffix.Replace(technicalName.Trim(), string.Empty);
+        return SidePrefix.Replace(name, string.Empty);
+    }
+
+    /// <summary>Counts distinct structures among the given mesh names.</summary>
+    public static int CountStructures(IEnumerable<string> technicalNames)
+    {
+        var keys = new HashSet<string>();
+        foreach (var name in technicalNames)
+            keys.Add(StructureKey(name));
+        keys.Remove(string.Empty);
+        return keys.Count;
+    }
 
     /// <summary>Returns true the first time a structure is studied.</summary>
     public static bool MarkStudied(string technicalName)
     {
-        var name = NormalizeName(technicalName);
+        var name = StructureKey(technicalName);
         if (string.IsNullOrEmpty(name) || Current.studied.Contains(name))
             return false;
 
         Current.studied.Add(name);
         Save();
+        BrainLabAchievements.OnStudied(Current.studied.Count, Current.totalStructures);
         return true;
     }
 

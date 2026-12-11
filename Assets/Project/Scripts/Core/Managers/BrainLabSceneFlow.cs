@@ -82,7 +82,13 @@ public static class BrainLabSceneFlow
             button.onClick.AddListener(() => BrainLabAudio.PlayUi(BrainLabSound.Click));
     }
 
-    static string BoardText() => BrainLabBestTime.DisplayText() + "\n<size=75%>" + BrainLabProgress.SummaryText() + "</size>";
+    static string BoardText()
+    {
+        var text = BrainLabBestTime.DisplayText() + "\n<size=75%>" + BrainLabProgress.SummaryText() + "</size>";
+        if (SceneManager.GetActiveScene().name == HubScene)
+            text += "\n\n<size=70%>" + BrainLabAchievements.ListText() + "</size>";
+        return text;
+    }
 
     static void AddMovementVignette(GameObject rig)
     {
@@ -118,7 +124,7 @@ public static class BrainLabSceneFlow
     {
         var board = new GameObject(BoardName, typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(TrackedDeviceGraphicRaycaster), typeof(Image));
         var rect = board.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(600f, 340f);
+        rect.sizeDelta = new Vector2(600f, hub ? 640f : 340f);
         rect.localScale = Vector3.one * 0.0015f;
         rect.position = hub ? new Vector3(1.25f, 1.5f, -3.9f) : new Vector3(1.3f, 1.5f, 6.2f);
         var eye = GameObject.Find("Main Camera");
