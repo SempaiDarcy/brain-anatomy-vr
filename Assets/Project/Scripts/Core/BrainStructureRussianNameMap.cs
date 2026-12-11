@@ -12,7 +12,8 @@ public static class BrainStructureRussianNameMap
     {
         ["Amygdala"] = "Миндалевидное тело",
         ["Anterior Commissure"] = "Передняя спайка",
-        ["Basal Nucleus"] = "Базальное ядро",
+        ["Basal Nucleus"] = "Базальное ядро Мейнерта",
+        ["MFB"] = "Медиальный пучок переднего мозга",
         ["Brain Stem"] = "Ствол мозга",
         ["Caudate"] = "Хвостатое ядро",
         ["Cerebellum"] = "Мозжечок",
@@ -55,7 +56,6 @@ public static class BrainStructureRussianNameMap
 
     static readonly HashSet<string> ReviewBases = new(StringComparer.Ordinal)
     {
-        "Basal Nucleus",
     };
 
     public static string Resolve(string technicalName)
