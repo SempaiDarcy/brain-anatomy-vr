@@ -16,6 +16,9 @@ public static class BrainLabBuild
         var scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
         Directory.CreateDirectory(OutputFolder);
 
+        // Mono needs no extra Unity module or C++ toolchain, so the teacher can build with a plain editor install.
+        PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+
         var options = new BuildPlayerOptions
         {
             scenes = scenes,
@@ -24,7 +27,11 @@ public static class BrainLabBuild
             options = BuildOptions.None
         };
 
+        // XR Management edits the preloaded assets during a build; keep the project settings as they were.
+        var preloaded = PlayerSettings.GetPreloadedAssets();
         var report = BuildPipeline.BuildPlayer(options);
+        PlayerSettings.SetPreloadedAssets(preloaded);
+        AssetDatabase.SaveAssets();
         var summary = report.summary;
         Debug.Log($"Build {(summary.result == BuildResult.Succeeded ? "succeeded" : "failed")}: {summary.result}, " +
                   $"{summary.totalErrors} errors, {summary.totalSize / (1024 * 1024)} MB, {summary.totalTime}");
