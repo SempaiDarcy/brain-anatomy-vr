@@ -1008,9 +1008,9 @@ public static class BrainLabSceneSetup
         description.text = "Выберите части мозга с помощью контроллера.";
 
         var guidedButton = CreateChallengeButton(menu.transform, "GuidedButton", new Vector2(0.12f, 0.37f), new Vector2(0.88f, 0.56f),
-            "ОБЫЧНЫЙ РЕЖИМ — 3 ЧАСТИ", new Color(0.18f, 0.40f, 0.66f));
+            "ОБУЧЕНИЕ: 3 ЧАСТИ", new Color(0.18f, 0.40f, 0.66f));
         var speedButton = CreateChallengeButton(menu.transform, "SpeedButton", new Vector2(0.12f, 0.12f), new Vector2(0.88f, 0.31f),
-            "НА СКОРОСТЬ — 5 ЧАСТЕЙ", new Color(0.13f, 0.58f, 0.42f));
+            "НА СКОРОСТЬ: 5 ЧАСТЕЙ", new Color(0.13f, 0.58f, 0.42f));
 
         var challengeMenu = menu.AddComponent<BrainLabChallengeMenu>();
         var serialized = new SerializedObject(challengeMenu);

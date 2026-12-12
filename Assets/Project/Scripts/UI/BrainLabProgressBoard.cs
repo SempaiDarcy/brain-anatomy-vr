@@ -97,7 +97,7 @@ public sealed class BrainLabProgressBoard : MonoBehaviour
 
         _tasks.text = $"<size=150%><b>{BrainLabProgress.CompletedChallenges}</b></size>\nзаданий пройдено";
         var best = BrainLabBestTime.DisplayText().Replace("ЛУЧШЕЕ ВРЕМЯ\n", string.Empty);
-        _best.text = BrainLabBestTime.HasResult ? $"<size=150%><b>{best}</b></size>\nлучшее время" : "<size=150%><b>—</b></size>\nлучшее время";
+        _best.text = BrainLabBestTime.HasResult ? $"<size=150%><b>{best}</b></size>\nлучшее время" : "<size=120%><b>нет данных</b></size>\nлучшее время";
         _achievementCount.text = $"<size=150%><b>{BrainLabAchievements.UnlockedCount}/{BrainLabAchievements.Total}</b></size>\nдостижений";
 
         foreach (var (id, mark, title, hint) in _rows)

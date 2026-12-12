@@ -22,7 +22,7 @@ public sealed class BrainLabChallengeMenu : MonoBehaviour
             hint.rectTransform.anchorMin = new Vector2(0.08f, 0.57f);
             hint.rectTransform.anchorMax = new Vector2(0.92f, 0.74f);
             hint.fontSize = 22f;
-            hint.text = "Наведите луч на часть мозга и нажмите кнопку захвата. В симуляторе — G.";
+            hint.text = "Наведите луч на часть мозга и нажмите кнопку захвата (в симуляторе это клавиша G).";
 #if !UNITY_EDITOR
             hint.text = "Наведите луч на часть мозга и нажмите кнопку захвата.";
 #endif

@@ -51,12 +51,12 @@ public sealed class BrainLabGuide : MonoBehaviour
     public string CurrentTitle => _steps != null && _index < _steps.Length ? _steps[_index].Title : "";
 
 #if UNITY_EDITOR
-    const string Walk = "Shift + I J K L — идти, правая кнопка мыши + мышь — осмотреться";
+    const string Walk = "Идти: Shift + I J K L. Осмотреться: зажмите правую кнопку мыши и двигайте мышь";
     const string Grab = "G";
     const string Trigger = "T";
     const string Look = "Зажмите правую кнопку мыши и подвигайте мышью";
 #else
-    const string Walk = "Левый стик — идти, правый стик — повернуться";
+    const string Walk = "Левый стик, чтобы идти, правый стик, чтобы повернуться";
     const string Grab = "кнопку захвата";
     const string Trigger = "курок";
     const string Look = "Поверните голову";
@@ -110,16 +110,16 @@ public sealed class BrainLabGuide : MonoBehaviour
         {
             new Step { Title = "Пройдите по коридору к двери", Detail = Walk, Done = () => Camera.main != null && Camera.main.transform.position.z > 3.3f },
             new Step { Title = "Откройте дверь", Detail = $"Наведите луч на ручку двери и нажмите {Grab}", Done = () => door == null || door.IsOpen },
-            new Step { Title = "Наведите луч на мозг", Detail = "Сбоку появится карточка: что это за структура", Done = () => manager == null || manager.HighlightedPart != null },
+            new Step { Title = "Наведите луч на мозг", Detail = "Сбоку появится карточка с описанием структуры", Done = () => manager == null || manager.HighlightedPart != null },
             new Step
             {
                 Title = "Возьмите часть мозга",
-                Detail = $"Наведите луч и нажмите {Grab}. Отпустите — часть вернётся на место",
+                Detail = $"Наведите луч и нажмите {Grab}. Когда отпустите, часть вернётся на место",
                 Done = () => tookPart |= AnyAway()
             },
-            new Step { Title = "Соберите модель", Detail = $"Кнопка «Вернуть все части» на стойке справа ({Trigger})", Done = () => returned || !AnyAway() && tookPart },
-            new Step { Title = "Смените цвет модели", Detail = $"Кнопка «Цвет» на той же стойке: натуральный, отделы, голограмма", Done = () => colorChanged },
-            new Step { Title = "Пройдите задание", Detail = "Стойка у входа справа: «Обучение» или «На скорость»", Done = () => task == null || task.Started },
+            new Step { Title = "Соберите модель", Detail = $"Нажмите «Вернуть все части» на стойке справа ({Trigger})", Done = () => returned || !AnyAway() && tookPart },
+            new Step { Title = "Смените цвет модели", Detail = $"Нажмите «Цвет» на той же стойке: натуральный, отделы, голограмма", Done = () => colorChanged },
+            new Step { Title = "Пройдите задание", Detail = "Выберите «Обучение» или «На скорость» на стойке у входа справа", Done = () => task == null || task.Started },
         };
     }
 
@@ -193,7 +193,7 @@ public sealed class BrainLabGuide : MonoBehaviour
         {
             _counter.text = "ГОТОВО";
             _title.text = "Вы освоили управление";
-            _detail.text = "Изучайте мозг дальше. Прогресс и достижения — на табло";
+            _detail.text = "Изучайте мозг дальше. Прогресс и достижения видны на табло";
             _check.color = BrainLabLook.TealLight;
             return;
         }
