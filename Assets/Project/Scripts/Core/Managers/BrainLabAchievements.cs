@@ -45,7 +45,7 @@ public static class BrainLabAchievements
         { Id.Anatomist, new Definition("Анатом", "Изучите все структуры модели") },
         { Id.Flawless, new Definition("Без ошибок", "Пройдите задание без единой ошибки") },
         { Id.Sprinter, new Definition("Спринтер", "Найдите 5 структур меньше чем за минуту") },
-        { Id.Expert, new Definition("Эксперт", "Пройдите оба режима поиска") },
+        { Id.Expert, new Definition("Эксперт", "Пройдите любой тест и тест на скорость") },
         { Id.Traveller, new Definition("Путешественник", "Войдите в лабораторию через проём") },
         { Id.Halfway, new Definition("Полпути", "Изучите половину структур модели") },
         { Id.Palette, new Definition("Три взгляда", "Посмотрите модель во всех трёх цветовых схемах") },

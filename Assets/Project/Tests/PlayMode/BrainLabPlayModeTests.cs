@@ -222,7 +222,7 @@ public class BrainLabPlayModeTests
         yield return null;
 
         var steps = (System.Array)typeof(BrainLabFindTask).GetField("_activeSteps", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(task);
-        Assert.AreEqual(3, steps.Length);
+        Assert.AreEqual(BrainLabQuizzes.All[0].Questions, steps.Length);
 
         foreach (var step in steps)
         {
@@ -250,11 +250,14 @@ public class BrainLabPlayModeTests
         var steps = (System.Array)typeof(BrainLabFindTask).GetField("_activeSteps", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(task);
         Assert.AreEqual(5, steps.Length);
 
-        // One deliberate mistake: a structure that is not part of any step.
-        var wrong = manager.Parts.First(p => p.TechnicalName.StartsWith("Thalamus"));
+        // One deliberate mistake: a structure that is not part of any step and is not hidden.
+        var asked = new System.Collections.Generic.List<string>();
+        foreach (var step in steps)
+            asked.Add((string)step.GetType().GetField("technicalBase").GetValue(step));
+        var wrong = manager.Parts.First(p => !asked.Any(key => BrainLabFindTask.Matches(p.TechnicalName, key)) && !BrainLabReveal.IsHidden(p));
         yield return Grab(bot, wrong);
         var feedback = (TextMeshProUGUI)typeof(BrainLabFindTask).GetField("feedbackText", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(task);
-        StringAssert.Contains("Пока не то", feedback.text);
+        StringAssert.Contains("Неверно", feedback.text);
 
         foreach (var step in steps)
         {

@@ -44,7 +44,8 @@ public static class BrainLabUiStyle
         {
             if (!canvas.isRootCanvas || canvas.renderMode != RenderMode.WorldSpace)
                 continue;
-            if (canvas.GetComponent<BrainLabToast>() != null || canvas.GetComponent<BrainLabInfoCard>() != null || canvas.GetComponent<BrainLabProgressBoard>() != null)
+            if (canvas.GetComponent<BrainLabToast>() != null || canvas.GetComponent<BrainLabInfoCard>() != null || canvas.GetComponent<BrainLabProgressBoard>() != null
+                || canvas.GetComponent<BrainLabChallengeMenu>() != null)
                 continue;
 
             var floating = canvas.GetComponentInParent<BrainStructureLabelDisplay>(true) != null;

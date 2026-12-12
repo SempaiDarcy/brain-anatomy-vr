@@ -117,6 +117,23 @@ public class BrainLabScreenshotTests
 
         yield return Shot("lab_board", new Vector3(1.9f, 1.65f, 7.3f), new Vector3(3.5f, 1.68f, 7.3f), 1f);
 
+        // The stand with the ten tests, and a deep question: what covers the hippocampus is hidden in both hemispheres.
+        var menuStand = GameObject.Find("ChallengeMenuAnchor");
+        var task = Object.FindAnyObjectByType<BrainLabFindTask>();
+        if (menuStand != null)
+            yield return Shot("lab_tests_menu", new Vector3(0.6f, 1.6f, 6.2f), menuStand.transform.position, 2.5f);
+        if (task != null)
+        {
+            task.StartQuiz(8);
+            var guard = 0;
+            while (task.CurrentTarget != "Hippocampal Formation" && guard++ < 200)
+                task.StartQuiz(1);
+            BrainLabReveal.Reveal(manager, "Hippocampal Formation");
+            yield return Shot("lab_reveal_hippocampus", new Vector3(0.55f, 1.6f, 7.2f), new Vector3(0f, 1.15f, 8.4f), 1f);
+            yield return Shot("lab_reveal_panel", new Vector3(-0.2f, 1.6f, 6.9f), GameObject.Find("TaskPanelAnchor").transform.position, 1f);
+            BrainLabReveal.ShowAll();
+        }
+
         BrainLabBrainColors.Set(BrainLabBrainColors.Scheme.Atlas, manager);
         yield return Shot("lab_brain_atlas", new Vector3(0.35f, 1.55f, 7.35f), new Vector3(0f, 1.15f, 8.4f), 2.5f);
         yield return Shot("lab_showcase_atlas", new Vector3(0.9f, 1.6f, 9.2f), new Vector3(0f, 1.4f, 11.75f), 1f);

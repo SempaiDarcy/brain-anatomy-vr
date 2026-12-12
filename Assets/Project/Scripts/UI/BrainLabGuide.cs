@@ -119,7 +119,7 @@ public sealed class BrainLabGuide : MonoBehaviour
             },
             new Step { Title = "Соберите модель", Detail = $"Нажмите «Вернуть все части» на стойке справа ({Trigger})", Done = () => returned || !AnyAway() && tookPart },
             new Step { Title = "Смените цвет модели", Detail = $"Нажмите «Цвет» на той же стойке: натуральный, отделы, голограмма", Done = () => colorChanged },
-            new Step { Title = "Пройдите задание", Detail = "Выберите «Обучение» или «На скорость» на стойке у входа справа", Done = () => task == null || task.Started },
+            new Step { Title = "Пройдите задание", Detail = "Выберите любой из 10 тестов на стойке у входа справа", Done = () => task == null || task.Started },
         };
     }
 

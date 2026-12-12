@@ -110,8 +110,8 @@ public class BrainModelManager : MonoBehaviour
             if (part == null || part.IsAway)
                 continue;
             var renderer = part.GetComponent<Renderer>();
-            if (renderer == null)
-                continue;
+            if (renderer == null || !renderer.enabled)
+                continue; // hidden for a question about a deeper structure
             if (!found)
             {
                 bounds = renderer.bounds;

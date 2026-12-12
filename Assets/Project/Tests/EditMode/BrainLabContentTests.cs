@@ -363,4 +363,93 @@ public class BrainLabContentTests
         Assert.Less(BrainLabHeadGuard.MaxEyeHeight, 2.4f, "The head stays under the 3 m ceiling and the 2.1 m doorway");
         Assert.Greater(BrainLabHeadGuard.MinEyeHeight, 1.0f, "The learner cannot sink to the floor");
     }
+
+    // ---------- the ten tests ----------
+
+    [Test]
+    public void Quizzes_TenDifferentTests()
+    {
+        var all = BrainLabQuizzes.All;
+        Assert.AreEqual(10, all.Count);
+        Assert.AreEqual(10, all.Select(q => q.Title).Distinct().Count(), "Every test has its own name");
+        Assert.AreEqual(10, all.Select(q => string.Join(",", q.Pool.OrderBy(k => k))).Distinct().Count(), "No two tests ask about the same set");
+        Assert.AreEqual(1, all.Count(q => q.Timed), "One test on time");
+        Assert.IsTrue(all[BrainLabQuizzes.SpeedIndex].Timed);
+        Assert.IsTrue(all.Any(q => q.Kind == BrainLabQuizzes.Ask.Latin) && all.Any(q => q.Kind == BrainLabQuizzes.Ask.Function),
+            "Questions are asked in different ways");
+        foreach (var quiz in all)
+        {
+            Assert.GreaterOrEqual(quiz.Pool.Length, quiz.Questions, quiz.Title + ": enough structures");
+            Assert.AreEqual(quiz.Pool.Length, quiz.Pool.Distinct().Count(), quiz.Title + ": no repeats");
+            foreach (var key in quiz.Pool)
+                Assert.IsTrue(BrainStructureInfo.TryGet(key, out _), $"{quiz.Title}: {key} is a structure of the model");
+            Assert.IsFalse(quiz.Title.Contains("—") || quiz.Subtitle.Contains("—"), "No long dashes");
+        }
+    }
+
+    [Test]
+    public void Quizzes_FunctionQuestionsAreRealQuestions()
+    {
+        Assert.GreaterOrEqual(BrainLabQuizzes.Functions.Count, 10);
+        foreach (var pair in BrainLabQuizzes.Functions)
+        {
+            Assert.IsTrue(BrainStructureInfo.TryGet(pair.Key, out var entry), pair.Key);
+            StringAssert.EndsWith("?", pair.Value, pair.Key);
+            StringAssert.DoesNotContain(entry.Russian.ToLowerInvariant(), pair.Value.ToLowerInvariant(), pair.Key + ": the question does not give the answer away");
+            StringAssert.DoesNotContain("—", pair.Value);
+        }
+    }
+
+    [Test]
+    public void Quizzes_LatinQuestionsHaveOneAnswer()
+    {
+        var latin = BrainLabQuizzes.All.First(q => q.Kind == BrainLabQuizzes.Ask.Latin);
+        var names = latin.Pool.Select(key => { BrainStructureInfo.TryGet(key, out var e); return e.Latin; }).ToList();
+        Assert.AreEqual(names.Count, names.Distinct().Count(), "Each Latin name points to one structure");
+        CollectionAssert.DoesNotContain(latin.Pool, "Choroid plexus of left lateral ventricle");
+    }
+
+    [Test]
+    public void Quizzes_DeepTestHasNoOuterStructures()
+    {
+        var deep = BrainLabQuizzes.All.First(q => q.Title == "Глубокие структуры");
+        CollectionAssert.IsNotEmpty(deep.Pool);
+        foreach (var key in BrainLabQuizzes.Surface)
+            CollectionAssert.DoesNotContain(deep.Pool, key);
+    }
+
+    [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)]
+    [TestCase(5)] [TestCase(6)] [TestCase(7)] [TestCase(8)] [TestCase(9)]
+    public void Quizzes_PickGivesDistinctQuestionsFromTheTopic(int index)
+    {
+        var quiz = BrainLabQuizzes.All[index];
+        var picked = BrainLabQuizzes.Pick(quiz, null, new System.Random(index));
+        Assert.AreEqual(quiz.Questions, picked.Count);
+        Assert.AreEqual(picked.Count, picked.Distinct().Count(), "No question twice");
+        CollectionAssert.IsSubsetOf(picked, quiz.Pool);
+        foreach (var key in picked)
+        {
+            var question = BrainLabQuizzes.Question(quiz, key);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(question));
+            StringAssert.DoesNotContain("—", question);
+        }
+    }
+
+    [Test]
+    public void Quizzes_PickSkipsStructuresMissingFromTheModel()
+    {
+        var quiz = BrainLabQuizzes.All[0];
+        var present = new HashSet<string> { "Frontal Lobe", "Cerebellum" };
+        var picked = BrainLabQuizzes.Pick(quiz, present, new System.Random(1));
+        CollectionAssert.AreEquivalent(present, picked);
+    }
+
+    [Test]
+    public void Quizzes_RunsDiffer()
+    {
+        var quiz = BrainLabQuizzes.All[BrainLabQuizzes.SpeedIndex];
+        var random = new System.Random(7);
+        var runs = Enumerable.Range(0, 5).Select(_ => string.Join(",", BrainLabQuizzes.Pick(quiz, null, random))).Distinct().Count();
+        Assert.Greater(runs, 3, "Random questions each run");
+    }
 }
