@@ -30,11 +30,14 @@ public class BrainLabSceneBootstrap : MonoBehaviour
         SetUpExhibit();
     }
 
-    // Still, larger training brain; a separate turning showcase copy; colour scheme and its button.
+    // Still, larger training brain; a separate turning showcase copy; solid-looking structures;
+    // colour scheme and its button.
     void SetUpExhibit()
     {
         BrainLabExhibit.EnlargeTrainingBrain(mainBrainRoot);
         BrainLabExhibit.CreateShowcase(mainBrainRoot);
+        BrainLabSolidParts.MakeSolid(mainBrainRoot);
+        BrainLabSolidParts.MakeSolid(BrainLabExhibit.ShowcaseModel);
         BrainLabBrainColors.ApplyTo(brainManager);
         BrainLabStand.AddColorButton(brainManager);
     }

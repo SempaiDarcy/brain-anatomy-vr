@@ -7,7 +7,8 @@ using UnityEngine.Rendering;
 /// The training brain on the pedestal is shown 1.5 times larger and stays still, so pointing at it and
 /// taking parts never fights a moving model. The showcase brain at the back wall is a separate copy,
 /// about 1 m long, that floats above a lit plinth and turns slowly on its own, visible from the door.
-/// It has only meshes: no colliders, no grabbing, so it never takes the ray from the training brain.
+/// It cannot be grabbed, but it answers the ray: pointing at a structure lights it up and shows its info card.
+/// Its colliders sit far behind the training brain, so they never take the ray from it.
 /// </summary>
 public sealed class BrainLabExhibit : MonoBehaviour
 {
@@ -19,6 +20,9 @@ public sealed class BrainLabExhibit : MonoBehaviour
     Transform _spinner;
 
     public static Transform Showcase { get; private set; }
+
+    /// <summary>The copied structures (under the turning spinner).</summary>
+    public static Transform ShowcaseModel { get; private set; }
 
     /// <summary>Scales the training brain about the bottom centre, so it still stands on the pedestal.</summary>
     public static void EnlargeTrainingBrain(Transform brainRoot)
@@ -72,6 +76,8 @@ public sealed class BrainLabExhibit : MonoBehaviour
             renderer.sharedMaterial = source.sharedMaterial;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderers.Add(renderer);
+            // Exact (non-convex) shape for the ray; the spinner's kinematic body moves them as one.
+            copy.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
         }
         model.localRotation = brainRoot.rotation;
 
@@ -86,21 +92,33 @@ public sealed class BrainLabExhibit : MonoBehaviour
         }
         root.transform.position = ShowcaseCenter;
 
+        var body = spinner.gameObject.AddComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
+        BrainLabShowcaseHover.Attach(model.gameObject);
+
         BrainLabBrainColors.RegisterShowcase(renderers);
         exhibit.BuildPlinth();
         Showcase = root.transform;
+        ShowcaseModel = model;
         return exhibit;
     }
 
     void OnDestroy()
     {
         if (Showcase == transform)
+        {
             Showcase = null;
+            ShowcaseModel = null;
+        }
     }
 
     void Update()
     {
         if (_spinner == null)
+            return;
+        // Holds still while the learner reads about a structure, so the pointed part does not turn away.
+        if (BrainLabShowcaseHover.Current != null && BrainLabShowcaseHover.Current.IsPointed)
             return;
         _spinner.Rotate(Vector3.up, DegreesPerSecond * Time.deltaTime, Space.World);
         // A slow breathing float, a couple of centimetres.
@@ -115,7 +133,7 @@ public sealed class BrainLabExhibit : MonoBehaviour
         var top = 0.82f;
 
         Disc("PlinthBase", floorY + 0.03f, 0.78f, 0.06f, graphite);
-        Disc("PlinthBody", floorY + top * 0.5f, 0.6f, top - 0.06f, graphite);
+        Disc("PlinthBody", floorY + top * 0.5f, 0.6f, top - 0.06f, graphite, solid: true);
         Disc("PlinthRing", floorY + top - 0.03f, 0.63f, 0.025f, glow);
         Disc("PlinthTop", floorY + top, 0.6f, 0.03f, BrainLabLook.Lit(BrainLabLook.Furniture, 0.85f));
         // A faint emitter disc the brain seems to float on.
@@ -155,11 +173,14 @@ public sealed class BrainLabExhibit : MonoBehaviour
         text.text = "<b>ГОЛОВНОЙ МОЗГ ЧЕЛОВЕКА</b>\n<size=70%><color=#7fd3d6>демонстрационная модель · 110 структур</color></size>";
     }
 
-    void Disc(string name, float y, float radius, float height, Material material)
+    void Disc(string name, float y, float radius, float height, Material material, bool solid = false)
     {
         var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         disc.name = name;
         Destroy(disc.GetComponent<Collider>());
+        // The plinth body is solid: neither the body nor the head goes through it.
+        if (solid)
+            disc.AddComponent<BoxCollider>().size = new Vector3(1f, 2f, 1f);
         disc.transform.SetParent(transform, false);
         disc.transform.localPosition = new Vector3(0f, y, 0f);
         disc.transform.localScale = new Vector3(radius * 2f, height * 0.5f, radius * 2f);

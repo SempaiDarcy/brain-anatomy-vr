@@ -88,12 +88,41 @@ public class BrainModelManager : MonoBehaviour
             PartChosen?.Invoke(part);
     }
 
+    /// <summary>The info card beside the brain (or beside the part, while it is held).</summary>
     public void ShowLabelFor(BrainStructurePart part)
     {
         if (labelDisplay == null || part == null)
             return;
 
-        labelDisplay.Show(GetDisplayName(part.TechnicalName), part.LabelAnchor);
+        var renderer = part.GetComponent<Renderer>();
+        if (renderer == null)
+            return;
+        labelDisplay.ShowStructure(part.TechnicalName, GetDisplayName(part.TechnicalName), renderer, ModelBounds(), part.IsAway);
+    }
+
+    /// <summary>Bounds of the assembled brain (parts that are out of it do not count).</summary>
+    public Bounds ModelBounds()
+    {
+        var found = false;
+        var bounds = default(Bounds);
+        foreach (var part in _parts)
+        {
+            if (part == null || part.IsAway)
+                continue;
+            var renderer = part.GetComponent<Renderer>();
+            if (renderer == null)
+                continue;
+            if (!found)
+            {
+                bounds = renderer.bounds;
+                found = true;
+            }
+            else
+            {
+                bounds.Encapsulate(renderer.bounds);
+            }
+        }
+        return found ? bounds : new Bounds(transform.position, Vector3.one * 0.3f);
     }
 
     public void HideLabel()

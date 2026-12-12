@@ -19,6 +19,9 @@ public class BrainLabEditModeTests
         "BrainAnatomy.BestFivePartTimeSeconds"
     };
 
+    // Integer preferences the tests change: the colour schemes seen and the current scheme.
+    static readonly string[] IntKeys = { "BrainAnatomy.SchemesSeen", "BrainAnatomy.ColorScheme" };
+
     readonly Dictionary<string, string> _savedStrings = new();
     readonly Dictionary<string, float> _savedFloats = new();
     readonly Dictionary<string, int> _savedAchievements = new();
@@ -40,6 +43,9 @@ public class BrainLabEditModeTests
             if (PlayerPrefs.HasKey(key))
                 _savedAchievements[key] = PlayerPrefs.GetInt(key);
         }
+        foreach (var key in IntKeys)
+            if (PlayerPrefs.HasKey(key))
+                _savedAchievements[key] = PlayerPrefs.GetInt(key);
 
         BrainLabProgress.ResetAll();
         BrainLabAchievements.ResetAll();
@@ -52,6 +58,8 @@ public class BrainLabEditModeTests
         BrainLabProgress.ResetAll();
         BrainLabAchievements.ResetAll();
         PlayerPrefs.DeleteKey(PrefKeys[1]);
+        foreach (var key in IntKeys)
+            PlayerPrefs.DeleteKey(key);
         foreach (var pair in _savedStrings)
             PlayerPrefs.SetString(pair.Key, pair.Value);
         foreach (var pair in _savedFloats)
@@ -164,7 +172,131 @@ public class BrainLabEditModeTests
         Assert.IsTrue(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Sprinter));
         Assert.IsTrue(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Expert));
         Assert.IsFalse(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Anatomist));
-        StringAssert.Contains("4/7", BrainLabAchievements.ListText());
+        Assert.IsFalse(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Halfway), "1 of 40 is not half");
+        StringAssert.Contains($"4/{BrainLabAchievements.Total}", BrainLabAchievements.ListText());
+    }
+
+    [Test]
+    public void Achievements_EveryOneHasTitleAndCondition()
+    {
+        var ids = System.Enum.GetValues(typeof(BrainLabAchievements.Id)).Cast<BrainLabAchievements.Id>().ToArray();
+        Assert.AreEqual(ids.Length, BrainLabAchievements.Total, "Every achievement is defined");
+        Assert.AreEqual(11, BrainLabAchievements.Total);
+        CollectionAssert.AreEquivalent(ids, BrainLabAchievements.All.ToArray());
+        foreach (var id in ids)
+        {
+            var (title, description) = BrainLabAchievements.Describe(id);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(title), id + " has no title");
+            Assert.Greater(description.Length, 15, id + " has no condition");
+        }
+        Assert.AreEqual(ids.Length, BrainLabAchievements.All.Select(id => BrainLabAchievements.Describe(id).title).Distinct().Count(), "Titles are unique");
+    }
+
+    [Test]
+    public void Achievements_HalfwayAtHalfOfTheStructures()
+    {
+        BrainLabProgress.SetTotalStructures(4);
+        BrainLabProgress.MarkStudied("Amygdala.L");
+        Assert.IsFalse(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Halfway));
+        BrainLabProgress.MarkStudied("Thalamus.R");
+        Assert.IsTrue(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Halfway));
+        Assert.IsFalse(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Anatomist));
+    }
+
+    [Test]
+    public void Achievements_AnatomistAfterEveryStructure()
+    {
+        BrainLabProgress.SetTotalStructures(2);
+        BrainLabProgress.MarkStudied("Amygdala.L");
+        BrainLabProgress.MarkStudied("Amygdala.R");
+        Assert.IsFalse(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Anatomist), "Two halves are one structure");
+        BrainLabProgress.MarkStudied("Thalamus.R");
+        Assert.IsTrue(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Anatomist));
+    }
+
+    [Test]
+    public void Achievements_PaletteNeedsAllThreeSchemes()
+    {
+        BrainLabAchievements.OnSchemeShown((int)BrainLabBrainColors.Scheme.Hologram);
+        Assert.IsFalse(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Palette));
+        BrainLabAchievements.OnSchemeShown((int)BrainLabBrainColors.Scheme.Hologram);
+        Assert.IsFalse(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Palette), "Seeing one scheme twice is not three");
+        BrainLabAchievements.OnSchemeShown((int)BrainLabBrainColors.Scheme.Atlas);
+        Assert.IsTrue(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Palette));
+    }
+
+    [Test]
+    public void Achievements_CuratorNeedsFiveShowcaseStructures()
+    {
+        foreach (var name in new[] { "Frontal Lobe.L", "Frontal Lobe.R", "Thalamus.L", "Amygdala.R", "Insula.L" })
+            BrainLabAchievements.OnShowcaseStructure(name);
+        Assert.IsFalse(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Curator), "Both halves of the frontal lobe are one structure");
+        BrainLabAchievements.OnShowcaseStructure("Left Cerebellum.M");
+        Assert.IsTrue(BrainLabAchievements.IsUnlocked(BrainLabAchievements.Id.Curator));
+    }
+
+    [Test]
+    public void Achievements_UnlockOnceWithEvent()
+    {
+        var events = 0;
+        void Count(BrainLabAchievements.Id id) => events++;
+        BrainLabAchievements.Unlocked += Count;
+        try
+        {
+            BrainLabAchievements.Unlock(BrainLabAchievements.Id.Tidy);
+            BrainLabAchievements.Unlock(BrainLabAchievements.Id.Tidy);
+        }
+        finally
+        {
+            BrainLabAchievements.Unlocked -= Count;
+        }
+        Assert.AreEqual(1, events);
+        Assert.AreEqual(1, BrainLabAchievements.UnlockedCount);
+    }
+
+    [Test]
+    public void Progress_IsStudiedCoversEveryPieceOfAStructure()
+    {
+        Assert.IsFalse(BrainLabProgress.IsStudied("Amygdala.R"));
+        BrainLabProgress.MarkStudied("Amygdala.L");
+        Assert.IsTrue(BrainLabProgress.IsStudied("Amygdala.R"));
+        Assert.IsTrue(BrainLabProgress.IsStudied("Amygdala.L"));
+        BrainLabProgress.MarkStudied("Left Cerebellum.M");
+        Assert.IsTrue(BrainLabProgress.IsStudied("Cerebellum.CR"));
+        Assert.IsFalse(BrainLabProgress.IsStudied("Thalamus.L"));
+        Assert.IsFalse(BrainLabProgress.IsStudied(string.Empty));
+    }
+
+    [Test]
+    public void Progress_RaisesChangedOnlyForNewStructures()
+    {
+        var events = 0;
+        void Count() => events++;
+        BrainLabProgress.Changed += Count;
+        try
+        {
+            BrainLabProgress.MarkStudied("Thalamus.L");
+            BrainLabProgress.MarkStudied("Thalamus.R");
+            BrainLabProgress.RecordCompletion(timed: true, mistakes: 2);
+        }
+        finally
+        {
+            BrainLabProgress.Changed -= Count;
+        }
+        Assert.AreEqual(2, events, "A new structure and a finished task; the other half of the thalamus is not new");
+        Assert.AreEqual(1, BrainLabProgress.CompletedChallenges);
+    }
+
+    [Test]
+    public void Progress_FractionIsClamped()
+    {
+        Assert.AreEqual(0f, BrainLabProgress.Fraction, "No total yet");
+        BrainLabProgress.SetTotalStructures(4);
+        BrainLabProgress.MarkStudied("Thalamus.L");
+        Assert.AreEqual(0.25f, BrainLabProgress.Fraction, 0.0001f);
+        foreach (var name in new[] { "Amygdala.L", "Insula.L", "Fornix.M", "Putamen.R" })
+            BrainLabProgress.MarkStudied(name);
+        Assert.AreEqual(1f, BrainLabProgress.Fraction, 0.0001f);
     }
 
     // ---------- assets and project settings ----------

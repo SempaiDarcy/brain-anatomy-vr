@@ -25,6 +25,9 @@ public static class BrainLabProgress
 
     static Data _data;
 
+    /// <summary>Raised when a structure is studied for the first time or a challenge is completed.</summary>
+    public static event Action Changed;
+
     static Data Current
     {
         get
@@ -42,6 +45,7 @@ public static class BrainLabProgress
     public static int GuidedCompleted => Current.guidedCompleted;
     public static int SpeedCompleted => Current.speedCompleted;
     public static int TotalStructures => Current.totalStructures;
+    public static int CompletedChallenges => Current.guidedCompleted + Current.speedCompleted;
 
     public static void SetTotalStructures(int total)
     {
@@ -50,6 +54,7 @@ public static class BrainLabProgress
 
         Current.totalStructures = total;
         Save();
+        Changed?.Invoke();
     }
 
     /// <summary>
@@ -75,6 +80,13 @@ public static class BrainLabProgress
         return keys.Count;
     }
 
+    /// <summary>The structure (either half, any piece) has been picked up at least once.</summary>
+    public static bool IsStudied(string technicalName)
+    {
+        var name = StructureKey(technicalName);
+        return !string.IsNullOrEmpty(name) && Current.studied.Contains(name);
+    }
+
     /// <summary>Returns true the first time a structure is studied.</summary>
     public static bool MarkStudied(string technicalName)
     {
@@ -85,6 +97,7 @@ public static class BrainLabProgress
         Current.studied.Add(name);
         Save();
         BrainLabAchievements.OnStudied(Current.studied.Count, Current.totalStructures);
+        Changed?.Invoke();
         return true;
     }
 
@@ -97,6 +110,7 @@ public static class BrainLabProgress
 
         Current.lastMistakes = mistakes;
         Save();
+        Changed?.Invoke();
     }
 
     /// <summary>Forgets the in-memory copy so the next read comes from PlayerPrefs again.</summary>
@@ -107,7 +121,11 @@ public static class BrainLabProgress
         _data = new Data();
         PlayerPrefs.DeleteKey(Key);
         PlayerPrefs.Save();
+        Changed?.Invoke();
     }
+
+    /// <summary>Share of the model's structures studied, 0..1.</summary>
+    public static float Fraction => Current.totalStructures > 0 ? Mathf.Clamp01((float)Current.studied.Count / Current.totalStructures) : 0f;
 
     public static string SummaryText()
     {

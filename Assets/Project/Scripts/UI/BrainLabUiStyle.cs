@@ -44,7 +44,7 @@ public static class BrainLabUiStyle
         {
             if (!canvas.isRootCanvas || canvas.renderMode != RenderMode.WorldSpace)
                 continue;
-            if (canvas.GetComponent<BrainLabToast>() != null)
+            if (canvas.GetComponent<BrainLabToast>() != null || canvas.GetComponent<BrainLabInfoCard>() != null || canvas.GetComponent<BrainLabProgressBoard>() != null)
                 continue;
 
             var floating = canvas.GetComponentInParent<BrainStructureLabelDisplay>(true) != null;
@@ -195,6 +195,9 @@ public static class BrainLabUiStyle
             return _rounded;
         }
     }
+
+    /// <summary>The graphite housing with a light strip and the lab emblem on its back, for a self-styled panel.</summary>
+    public static void AddDeviceBackPlate(RectTransform canvas) => AddBackPlate(canvas, Bezel, true);
 
     static void AddBackPlate(RectTransform canvas, Color color, bool card = false)
     {

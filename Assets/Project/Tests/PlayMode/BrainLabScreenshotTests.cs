@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,6 +15,31 @@ public class BrainLabScreenshotTests
 {
     const int Width = 1600;
     const int Height = 900;
+    const string SchemeKey = "BrainAnatomy.ColorScheme";
+    int _savedScheme;
+
+    // Shots start from a fresh learner and leave no progress behind for the next run or for the editor.
+    [UnitySetUp]
+    public IEnumerator SetUp()
+    {
+        _savedScheme = PlayerPrefs.GetInt(SchemeKey, -1);
+        PlayerPrefs.DeleteKey(SchemeKey);
+        BrainLabProgress.ResetAll();
+        BrainLabAchievements.ResetAll();
+        yield return null;
+    }
+
+    [UnityTearDown]
+    public IEnumerator TearDown()
+    {
+        BrainLabProgress.ResetAll();
+        BrainLabAchievements.ResetAll();
+        if (_savedScheme >= 0)
+            PlayerPrefs.SetInt(SchemeKey, _savedScheme);
+        else
+            PlayerPrefs.DeleteKey(SchemeKey);
+        yield return null;
+    }
 
     [UnityTest]
     public IEnumerator Capture_Hub()
@@ -25,6 +51,7 @@ public class BrainLabScreenshotTests
         yield return Shot("hub_left_wall", new Vector3(0.8f, 1.6f, -4.4f), new Vector3(-2.5f, 1.5f, -5.2f));
         yield return Shot("hub_back", new Vector3(0f, 1.6f, -3.2f), new Vector3(0f, 1.2f, -7f));
         yield return Shot("hub_menu_from_behind", new Vector3(0.3f, 1.6f, -2.6f), new Vector3(0f, 1.5f, -4.15f));
+        yield return Shot("hub_board", new Vector3(0.2f, 1.6f, -5.2f), new Vector3(1.8f, 1.5f, -3.8f), 2.5f);
     }
 
     [UnityTest]
@@ -33,6 +60,7 @@ public class BrainLabScreenshotTests
         SceneManager.LoadScene("BrainLab_Test");
         yield return Settle(20);
         yield return Shot("lab_corridor", new Vector3(0f, 1.6f, -1.6f), new Vector3(0f, 1.5f, 5.4f));
+        yield return Shot("lab_exit_doorway", new Vector3(0.2f, 1.6f, 0.6f), new Vector3(0f, 1.3f, -1.9f));
 
         yield return Shot("lab_door_handle", new Vector3(0.35f, 1.35f, 4.55f), new Vector3(0.67f, 1.02f, 5.33f));
 
@@ -46,6 +74,49 @@ public class BrainLabScreenshotTests
         yield return Shot("lab_brain", new Vector3(0.35f, 1.55f, 7.35f), new Vector3(0f, 1.15f, 8.4f), 2.5f);
         yield return Shot("lab_showcase", new Vector3(0.9f, 1.6f, 9.2f), new Vector3(0f, 1.4f, 11.75f), 1f);
         var manager = Object.FindAnyObjectByType<BrainModelManager>();
+
+        // The info card beside the training brain, as when the ray points at the temporal lobe.
+        var temporal = manager.Parts.First(p => p.TechnicalName == "Temporal Lobe.L");
+        manager.SetHighlightedPart(temporal);
+        manager.ShowLabelFor(temporal);
+        yield return Shot("lab_card", new Vector3(0.45f, 1.6f, 7.0f), new Vector3(-0.1f, 1.25f, 8.4f), 1f);
+        manager.ClearHighlight();
+        manager.HideLabel();
+
+        // The same on the showcase: it stops turning and shows its own card.
+        var hover = BrainLabShowcaseHover.Current;
+        if (hover != null)
+        {
+            hover.Pin(hover.GetComponentsInChildren<MeshRenderer>().First(r => r.name == "Temporal Lobe.R"));
+            yield return Shot("lab_showcase_card", new Vector3(0.5f, 1.6f, 8.6f), new Vector3(-0.5f, 1.6f, 11.6f), 1f);
+            hover.Pin(null);
+        }
+
+        // A lobe taken out and turned round: its inner side is solid tissue, not a hollow shell.
+        var frontal = manager.Parts.First(p => p.TechnicalName == "Frontal Lobe.L");
+        var held = frontal.transform;
+        var home = (held.parent, held.localPosition, held.localRotation);
+        var eye = new Vector3(0.9f, 1.55f, 7.6f);
+        held.SetParent(null, true);
+        var spot = eye + new Vector3(-0.3f, -0.12f, 0.42f);
+        for (var turn = 0; turn < 4; turn++)
+        {
+            held.Rotate(Vector3.up, 90f, Space.World);
+            held.position += spot - frontal.GetComponent<Renderer>().bounds.center;
+            yield return Shot("lab_part_inside_" + turn * 90, eye, spot);
+        }
+        // The same view without the inner side, for comparison.
+        foreach (var inside in frontal.GetComponentsInChildren<MeshRenderer>().Where(r => r.name == BrainLabSolidParts.InsideName))
+            inside.enabled = false;
+        yield return Shot("lab_part_inside_off", eye, spot);
+        foreach (var inside in frontal.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == BrainLabSolidParts.InsideName))
+            inside.enabled = true;
+        held.SetParent(home.parent, false);
+        held.localPosition = home.localPosition;
+        held.localRotation = home.localRotation;
+
+        yield return Shot("lab_board", new Vector3(1.9f, 1.65f, 7.3f), new Vector3(3.5f, 1.68f, 7.3f), 1f);
+
         BrainLabBrainColors.Set(BrainLabBrainColors.Scheme.Atlas, manager);
         yield return Shot("lab_brain_atlas", new Vector3(0.35f, 1.55f, 7.35f), new Vector3(0f, 1.15f, 8.4f), 2.5f);
         yield return Shot("lab_showcase_atlas", new Vector3(0.9f, 1.6f, 9.2f), new Vector3(0f, 1.4f, 11.75f), 1f);

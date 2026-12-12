@@ -110,7 +110,7 @@ public sealed class BrainLabGuide : MonoBehaviour
         {
             new Step { Title = "Пройдите по коридору к двери", Detail = Walk, Done = () => Camera.main != null && Camera.main.transform.position.z > 3.3f },
             new Step { Title = "Откройте дверь", Detail = $"Наведите луч на ручку двери и нажмите {Grab}", Done = () => door == null || door.IsOpen },
-            new Step { Title = "Наведите луч на мозг", Detail = "Над структурой появится её название", Done = () => manager == null || manager.HighlightedPart != null },
+            new Step { Title = "Наведите луч на мозг", Detail = "Сбоку появится карточка: что это за структура", Done = () => manager == null || manager.HighlightedPart != null },
             new Step
             {
                 Title = "Возьмите часть мозга",

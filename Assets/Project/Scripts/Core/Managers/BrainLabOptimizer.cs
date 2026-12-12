@@ -20,7 +20,7 @@ public static class BrainLabOptimizer
     {
         PlayerPrefs.SetInt(Key, Enabled ? 0 : 1);
         PlayerPrefs.Save();
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        BrainLabFade.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public static void Apply(Transform room)

@@ -203,8 +203,23 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
     void BuildHub()
     {
         // The way into the laboratory is a lit doorway in the front wall: walk through it.
-        var portalRoot = new GameObject("LabPortal");
-        portalRoot.transform.position = new Vector3(-1.65f, 0f, -2.13f);
+        BuildDoorway("LabPortal", new Vector3(-1.65f, 0f, -2.13f), 0f, "ВХОД В ЛАБОРАТОРИЮ\nпройдите в проём", 0.9f, () =>
+        {
+            BrainLabAchievements.Unlock(BrainLabAchievements.Id.Traveller);
+            BrainLabToast.Show("Переход в лабораторию", "Анатомический зал загружается...");
+            BrainLabSceneFlow.GoToLab();
+        });
+    }
+
+    /// <summary>
+    /// A lit doorway with a trigger in front of it. The hub has one into the laboratory and the laboratory
+    /// one back into the hub, at the start of the corridor, so the two scenes join like two rooms:
+    /// the learner comes out of the doorway they would walk back through.
+    /// </summary>
+    void BuildDoorway(string name, Vector3 position, float yaw, string sign, float triggerDepth, System.Action enter)
+    {
+        var portalRoot = new GameObject(name);
+        portalRoot.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
 
         const float width = 1.0f;
         const float height = 2.15f;
@@ -230,14 +245,16 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         panel.transform.localScale = new Vector3(width, height, 1f);
         panel.GetComponent<MeshRenderer>().sharedMaterial = BrainLabLook.Emissive(Color.white, new Color(0.55f, 0.6f, 0.6f), glow);
 
-        // Trigger Collider in front of the doorway: stepping in opens the laboratory.
+        // Trigger Collider in front of the doorway: stepping in leads to the other room. It is armed a moment after
+        // loading, so a learner who arrives standing in it is not sent straight back.
         var trigger = new GameObject("PortalTrigger");
         trigger.transform.SetParent(portalRoot.transform, false);
-        trigger.transform.localPosition = new Vector3(0f, 1.1f, -0.45f);
+        trigger.transform.localPosition = new Vector3(0f, 1.1f, -triggerDepth * 0.5f);
         var box = trigger.AddComponent<BoxCollider>();
-        box.size = new Vector3(width, 2.2f, 0.9f);
+        box.size = new Vector3(width, 2.2f, triggerDepth);
         var zone = trigger.AddComponent<BrainLabTriggerZone>();
-        zone.Entered += () => StartCoroutine(PortalRoutine(panel.transform.position));
+        zone.ArmAfterSeconds = 1.5f;
+        zone.Entered += () => StartCoroutine(PortalRoutine(panel.transform.position, enter));
 
         var light = new GameObject("PortalLight").AddComponent<Light>();
         light.transform.SetParent(portalRoot.transform, false);
@@ -248,7 +265,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         light.range = 2.6f;
         light.shadows = LightShadows.None;
 
-        CreateSignText(portalRoot.transform, new Vector3(0f, height + 0.32f, -0.1f), "ВХОД В ЛАБОРАТОРИЮ\nпройдите в проём");
+        CreateSignText(portalRoot.transform, new Vector3(0f, height + 0.32f, -0.1f), sign);
     }
 
     static void AddRounded(Transform parent, string name, Vector3 localPosition, Vector3 size, Material material)
@@ -260,19 +277,26 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         go.GetComponent<MeshRenderer>().sharedMaterial = material;
     }
 
-    IEnumerator PortalRoutine(Vector3 position)
+    static IEnumerator PortalRoutine(Vector3 position, System.Action enter)
     {
-        BrainLabAchievements.Unlock(BrainLabAchievements.Id.Traveller);
+        if (BrainLabFade.IsSwitching)
+            yield break;
         BrainLabAudio.PlayAt(BrainLabSound.Portal, position);
-        BrainLabToast.Show("Переход в лабораторию", "Анатомический зал загружается...");
-        yield return new WaitForSeconds(1.4f);
-        SceneManager.LoadScene("BrainLab_Test");
+        yield return new WaitForSeconds(0.25f);
+        enter?.Invoke();
     }
 
     // ---------- laboratory ----------
 
     void BuildLab()
     {
+        // The doorway the learner has just come through: at the start of the corridor, right behind the start point.
+        BuildDoorway("HubPortal", new Vector3(0f, 0f, -1.86f), 180f, "ВЫХОД В ХАБ\nпройдите в проём", 0.5f, () =>
+        {
+            BrainLabToast.Show("Возвращение в хаб", "Прогресс и достижения сохранены");
+            BrainLabSceneFlow.GoToHub();
+        });
+
         var brain = GameObject.Find("MainBrain");
         var center = new Vector3(0f, 1.12f, 8.4f);
         if (brain != null && TryGetBounds(brain.transform, out var bounds))

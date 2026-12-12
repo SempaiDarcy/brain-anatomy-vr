@@ -13,7 +13,32 @@ public static class BrainLabSceneFlow
 {
     const string HubScene = "BrainLab_Hub";
     const string LabScene = "BrainLab_Test";
-    const string BoardName = "BestTimeBoard";
+
+    /// <summary>Start point in the hub on the first launch: facing the start menu and the lab doorway.</summary>
+    public static readonly Vector3 HubStart = new(0f, 0f, -5.45f);
+
+    /// <summary>Start point in the hub after the laboratory: just out of the doorway, facing into the room.</summary>
+    public static readonly Vector3 HubReturn = new(-1.65f, 0f, -3.5f);
+
+    /// <summary>Start point in the laboratory: in front of the doorway from the hub, facing down the corridor.</summary>
+    public static readonly Vector3 LabStart = new(0f, 0f, -0.75f);
+
+    /// <summary>The last switch went from the laboratory to the hub, so the learner comes out of the hub doorway.</summary>
+    public static bool ArrivedFromLab { get; set; }
+
+    /// <summary>To the laboratory through a fade; the learner appears in front of the doorway from the hub.</summary>
+    public static void GoToLab()
+    {
+        ArrivedFromLab = false;
+        BrainLabFade.LoadScene(LabScene);
+    }
+
+    /// <summary>Back to the hub through a fade; the learner steps out of the hub's doorway to the laboratory.</summary>
+    public static void GoToHub()
+    {
+        ArrivedFromLab = true;
+        BrainLabFade.LoadScene(HubScene);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Register()
@@ -65,11 +90,17 @@ public static class BrainLabSceneFlow
                         Object.Destroy(child.gameObject);
                 ClosePassage(room.transform, "CorridorBackWall", "CorridorLeftWall", 2.1f);
             }
-            if (rig != null) rig.transform.position = new Vector3(0f, 0f, -1.4f);
+            if (rig != null) rig.transform.position = LabStart;
         }
 
-        // Eyes at the start point of the scene, whatever the headset offset carried over from the last scene.
-        BrainLabSpawn.Place(rig, hub ? new Vector3(0f, 0f, -5.45f) : new Vector3(0f, 0f, -1.4f), Vector3.forward);
+        // Eyes at the start point of the scene, whatever the headset offset carried over from the last scene:
+        // back from the laboratory the learner steps out of the hub doorway, otherwise starts at the menu.
+        CreateSafetyGround();
+        if (hub && ArrivedFromLab)
+            BrainLabSpawn.Place(rig, HubReturn, new Vector3(0.75f, 0f, -1f));
+        else
+            BrainLabSpawn.Place(rig, hub ? HubStart : LabStart, Vector3.forward);
+        ArrivedFromLab = false;
 
         BrainLabAudio.EnsureExists();
         CreateBoard(hub);
@@ -79,18 +110,24 @@ public static class BrainLabSceneFlow
         AddButtonSounds();
     }
 
+    /// <summary>
+    /// A wide invisible ground just under the floor: whatever happens to the floor colliders or the head offset,
+    /// the body always has something to stand on. On Ignore Raycast, so it never takes a teleport or UI ray.
+    /// </summary>
+    static void CreateSafetyGround()
+    {
+        if (GameObject.Find("SafetyGround") != null)
+            return;
+        var ground = new GameObject("SafetyGround", typeof(BoxCollider));
+        ground.layer = 2;
+        ground.transform.position = new Vector3(0f, -0.55f, 3f);
+        ((BoxCollider)ground.GetComponent<Collider>()).size = new Vector3(80f, 1f, 80f);
+    }
+
     static void AddButtonSounds()
     {
         foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include))
             button.onClick.AddListener(() => BrainLabAudio.PlayUi(BrainLabSound.Click));
-    }
-
-    static string BoardText()
-    {
-        var text = BrainLabBestTime.DisplayText() + "\n<size=75%>" + BrainLabProgress.SummaryText() + "</size>";
-        if (SceneManager.GetActiveScene().name == HubScene)
-            text += "\n\n<size=70%>" + BrainLabAchievements.ListText() + "</size>";
-        return text;
     }
 
     static void AddMovementVignette(GameObject rig)
@@ -128,72 +165,24 @@ public static class BrainLabSceneFlow
 
     static void CreateBoard(bool hub)
     {
-        var board = new GameObject(BoardName, typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(TrackedDeviceGraphicRaycaster), typeof(Image));
-        var rect = board.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(600f, hub ? 640f : 340f);
-        rect.localScale = Vector3.one * 0.0015f;
-        var eye = GameObject.Find("Main Camera");
         if (hub)
         {
-            rect.position = new Vector3(1.25f, 1.5f, -3.9f);
-            var toEye = (eye != null ? eye.transform.position : new Vector3(0f, 1.5f, -5.45f)) - rect.position;
+            // On a stand to the right of the menu (clear of it from the start point), turned to the start point.
+            var position = new Vector3(1.8f, 1.5f, -3.8f);
+            var toEye = HubStart + Vector3.up * 1.6f - position;
             toEye.y = 0f;
-            if (toEye.sqrMagnitude > 0.001f) rect.rotation = Quaternion.LookRotation(-toEye.normalized, Vector3.up);
+            BrainLabProgressBoard.Create(true, position, Quaternion.LookRotation(-toEye.normalized, Vector3.up));
         }
         else
         {
-            // Mounted on the right wall of the hall, out of the way.
-            rect.position = new Vector3(3.5f, 1.62f, 7.3f);
-            rect.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up);
-        }
-        var canvas = board.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.WorldSpace;
-        canvas.worldCamera = eye != null ? eye.GetComponent<Camera>() : Camera.main;
-        board.GetComponent<Image>().color = new Color(0.08f, 0.16f, 0.25f, 0.96f);
-
-        var existing = Object.FindAnyObjectByType<TextMeshProUGUI>();
-        var label = new GameObject("BestTimeText", typeof(RectTransform), typeof(TextMeshProUGUI));
-        label.transform.SetParent(board.transform, false);
-        var labelRect = label.GetComponent<RectTransform>();
-        labelRect.anchorMin = new Vector2(0.05f, hub ? 0.06f : 0.3f);
-        labelRect.anchorMax = new Vector2(0.95f, 0.95f);
-        labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
-        var text = label.GetComponent<TextMeshProUGUI>();
-        text.fontSize = 35;
-        text.alignment = TextAlignmentOptions.Center;
-        text.color = Color.white;
-        if (existing != null) text.font = existing.font;
-        text.text = BoardText();
-
-        if (!hub)
-        {
-            var buttonObject = new GameObject("ReturnToHub", typeof(RectTransform), typeof(Image), typeof(Button));
-            buttonObject.transform.SetParent(board.transform, false);
-            var buttonRect = buttonObject.GetComponent<RectTransform>();
-            buttonRect.anchorMin = new Vector2(0.1f, 0.06f);
-            buttonRect.anchorMax = new Vector2(0.9f, 0.26f);
-            buttonRect.offsetMin = buttonRect.offsetMax = Vector2.zero;
-            buttonObject.GetComponent<Image>().color = new Color(0.16f, 0.42f, 0.72f);
-            buttonObject.GetComponent<Button>().onClick.AddListener(() => SceneManager.LoadScene(HubScene));
-            var caption = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-            caption.transform.SetParent(buttonObject.transform, false);
-            var captionRect = caption.GetComponent<RectTransform>();
-            captionRect.anchorMin = Vector2.zero;
-            captionRect.anchorMax = Vector2.one;
-            captionRect.offsetMin = captionRect.offsetMax = Vector2.zero;
-            var captionText = caption.GetComponent<TextMeshProUGUI>();
-            captionText.font = text.font;
-            captionText.text = "ВЕРНУТЬСЯ В ХАБ";
-            captionText.fontSize = 28;
-            captionText.alignment = TextAlignmentOptions.Center;
-            captionText.color = Color.white;
+            // Mounted on the right wall of the hall, out of the way, readable from the brain.
+            BrainLabProgressBoard.Create(false, new Vector3(3.5f, 1.68f, 7.3f), Quaternion.LookRotation(Vector3.right, Vector3.up));
         }
     }
 
     public static void RefreshBoards()
     {
-        var board = GameObject.Find(BoardName);
-        var text = board != null ? board.transform.Find("BestTimeText") : null;
-        if (text != null) text.GetComponent<TextMeshProUGUI>().text = BoardText();
+        foreach (var board in Object.FindObjectsByType<BrainLabProgressBoard>())
+            board.Refresh();
     }
 }

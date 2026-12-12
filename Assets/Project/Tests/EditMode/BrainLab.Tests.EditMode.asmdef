@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "BrainLab.Runtime",
+        "Unity.XR.CoreUtils",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

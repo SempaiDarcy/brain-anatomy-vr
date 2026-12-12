@@ -125,19 +125,25 @@ public class BrainStructurePart : MonoBehaviour
         _isDetached = true;
     }
 
+    /// <summary>The structure glows softly in its own colour scheme, keeping its shape and shading.</summary>
     public void ApplyHighlight()
     {
-        if (_manager?.HighlightMaterial != null)
-            _meshRenderer.material = _manager.HighlightMaterial;
+        var glow = BrainLabBrainColors.HighlightOf(_originalMaterial);
+        if (glow == null && _manager != null)
+            glow = _manager.HighlightMaterial;
+        if (glow != null)
+            _meshRenderer.sharedMaterial = glow;
     }
 
-    /// <summary>New resting material (colour scheme switch); shown at once unless the part is highlighted.</summary>
+    /// <summary>New resting material (colour scheme switch); shown at once, or in its highlighted form.</summary>
     public void SetBaseMaterial(Material material, bool highlighted)
     {
         if (material == null)
             return;
         _originalMaterial = material;
-        if (!highlighted)
+        if (highlighted)
+            ApplyHighlight();
+        else
             _meshRenderer.sharedMaterial = material;
     }
 

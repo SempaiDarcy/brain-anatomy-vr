@@ -21,7 +21,10 @@ public static class BrainLabBrainColors
     const string Key = "BrainAnatomy.ColorScheme";
 
     static readonly Dictionary<(Scheme, Region), Material> Cache = new();
+    static readonly Dictionary<(Scheme, Region), Material> InsideCache = new();
+    static readonly Dictionary<Material, Material> Highlights = new();
     static readonly List<Renderer> ShowcaseRenderers = new();
+    static readonly List<(Renderer renderer, Region region)> Insides = new();
 
     public static event Action<Scheme> Changed;
 
@@ -41,6 +44,23 @@ public static class BrainLabBrainColors
         Scheme.Atlas => "Отделы",
         _ => "Голограмма"
     };
+
+    /// <summary>Name of a region for the info card.</summary>
+    public static string RegionTitle(Region region) => region switch
+    {
+        Region.Frontal or Region.Parietal or Region.Temporal or Region.Occipital or Region.Insula => "Кора больших полушарий",
+        Region.Cingulate or Region.Limbic => "Лимбическая система",
+        Region.Cerebellum => "Мозжечок",
+        Region.BrainStem => "Ствол мозга",
+        Region.BasalNuclei => "Базальные ядра",
+        Region.Diencephalon => "Промежуточный мозг",
+        Region.Ventricles or Region.Choroid => "Желудочковая система",
+        Region.Nerves => "Нервы и тракты",
+        _ => "Белое вещество"
+    };
+
+    /// <summary>The region's colour in the "Отделы" scheme; the info card uses it as the region's mark.</summary>
+    public static Color AtlasColor(Region region) => ColorOf(Scheme.Atlas, region);
 
     /// <summary>Region of a structure, from its technical (FBX) name.</summary>
     public static Region RegionOf(string name)
@@ -87,6 +107,68 @@ public static class BrainLabBrainColors
 
         Cache[(scheme, region)] = material;
         return material;
+    }
+
+    /// <summary>
+    /// Material of the inner side of a structure's surface. The model's structures are surfaces, not solids, so
+    /// a part taken out used to look hollow, as if torn off; its inner side is now drawn as darker tissue.
+    /// </summary>
+    public static Material InsideFor(Scheme scheme, Region region)
+    {
+        if (InsideCache.TryGetValue((scheme, region), out var cached) && cached != null)
+            return cached;
+
+        var color = ColorOf(scheme, region);
+        Material material;
+        if (scheme == Scheme.Hologram)
+            material = new Material(BrainLabLook.Emissive(color * 0.15f, color * 0.35f));
+        else if (scheme == Scheme.Natural)
+            material = new Material(BrainLabLook.Lit(new Color(color.r * 0.78f, color.g * 0.66f, color.b * 0.66f), 0.25f));
+        else
+            material = new Material(BrainLabLook.Lit(color * 0.6f, 0.2f));
+        material.name = $"Brain {scheme} {region} (inside)";
+        InsideCache[(scheme, region)] = material;
+        return material;
+    }
+
+    /// <summary>
+    /// The pointed-at look of a material: the same surface, lit from within in teal, so the structure keeps its
+    /// shape and shading instead of turning into a flat colour.
+    /// </summary>
+    public static Material HighlightOf(Material baseMaterial)
+    {
+        if (baseMaterial == null)
+            return null;
+        if (Highlights.TryGetValue(baseMaterial, out var cached) && cached != null)
+            return cached;
+
+        var material = new Material(baseMaterial) { name = baseMaterial.name + " (highlight)" };
+        var color = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : Color.white;
+        var glow = baseMaterial.IsKeywordEnabled("_EMISSION") && material.HasProperty("_EmissionColor")
+            ? material.GetColor("_EmissionColor") * 2.4f
+            : Color.Lerp(color, BrainLabLook.TealLight, 0.75f) * 0.32f;
+        material.EnableKeyword("_EMISSION");
+        material.SetColor("_EmissionColor", glow);
+        material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        Highlights[baseMaterial] = material;
+        return material;
+    }
+
+    /// <summary>Inner sides follow the colour scheme like the structures themselves.</summary>
+    public static void RegisterInside(Renderer renderer, Region region)
+    {
+        if (renderer == null)
+            return;
+        Insides.RemoveAll(item => item.renderer == null);
+        Insides.Add((renderer, region));
+        renderer.sharedMaterial = InsideFor(Current, region);
+    }
+
+    static void ApplyToInsides()
+    {
+        foreach (var (renderer, region) in Insides)
+            if (renderer != null)
+                renderer.sharedMaterial = InsideFor(Current, region);
     }
 
     static Color ColorOf(Scheme scheme, Region region)
@@ -167,6 +249,8 @@ public static class BrainLabBrainColors
         Current = scheme;
         ApplyTo(manager);
         ApplyToShowcase();
+        ApplyToInsides();
+        BrainLabAchievements.OnSchemeShown((int)scheme);
         Changed?.Invoke(scheme);
     }
 

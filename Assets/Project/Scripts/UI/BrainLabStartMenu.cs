@@ -22,7 +22,8 @@ public sealed class BrainLabStartMenu : MonoBehaviour
             startButton.onClick.RemoveListener(StartExperience);
     }
 
-    void StartExperience() => SceneManager.LoadScene("BrainLab_Test");
+    /// <summary>The start button: to the laboratory.</summary>
+    public void StartExperience() => BrainLabSceneFlow.GoToLab();
 
     void AddControlsHint()
     {

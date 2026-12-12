@@ -54,6 +54,7 @@ public class BrainLabPlayModeTests
 
         Assert.IsNotNull(Object.FindAnyObjectByType<BrainLabStartMenu>(), "Start menu");
         Assert.IsNotNull(GameObject.Find("BestTimeBoard"), "Best time and achievements board");
+        Assert.IsNotNull(GameObject.Find("BestTimeBoard").GetComponent<BrainLabProgressBoard>(), "It is the progress board");
         Assert.IsNotNull(GameObject.Find("PortalTrigger"), "Portal doorway");
         Assert.IsTrue(GameObject.Find("PortalTrigger").GetComponent<Collider>().isTrigger, "Portal must be a trigger");
         Assert.IsNull(GameObject.Find("PortalSphere"), "No sphere in the hub any more");
@@ -130,11 +131,14 @@ public class BrainLabPlayModeTests
         yield return new WaitForSeconds(1f);
         Assert.Less(Vector3.Distance(pose, part.transform.position), 0.0001f, "Training brain stays still");
 
-        // The showcase brain turns on its own, far from the pedestal, and cannot be grabbed.
+        // The showcase brain turns on its own, far from the pedestal; it answers the ray but cannot be grabbed.
         var showcase = BrainLabExhibit.Showcase;
         Assert.IsNotNull(showcase, "Showcase brain");
         Assert.Greater(showcase.position.z - part.transform.position.z, 2.5f, "Showcase stands at the back of the hall");
-        Assert.AreEqual(0, showcase.GetComponentsInChildren<Collider>().Length, "Showcase has no colliders");
+        Assert.AreEqual(0, showcase.GetComponentsInChildren<XRGrabInteractable>().Length, "Showcase cannot be grabbed");
+        Assert.IsNotNull(showcase.GetComponentInChildren<XRSimpleInteractable>(), "Showcase answers the ray");
+        Assert.IsTrue(BrainLabExhibit.ShowcaseModel.GetComponentsInChildren<Collider>().All(c => c is MeshCollider { convex: false }), "Exact shapes for the ray");
+        Assert.IsTrue(showcase.GetComponentsInChildren<Collider>().Any(c => c is BoxCollider && !c.isTrigger), "Solid plinth");
         var spinner = showcase.Find("ShowcaseSpinner");
         var before = spinner.rotation;
         yield return new WaitForSeconds(0.5f);
@@ -151,9 +155,16 @@ public class BrainLabPlayModeTests
         var showcaseFrontal = showcase.GetComponentsInChildren<MeshRenderer>().First(r => r.name == part.name);
         Assert.AreSame(part.GetComponent<MeshRenderer>().sharedMaterial, showcaseFrontal.sharedMaterial, "Showcase recoloured the same way");
 
-        // Highlight still wins over the scheme, and the scheme comes back after it.
+        // Highlight (the scheme's own colour, glowing) wins over the scheme, and the scheme comes back after it.
         manager.SetHighlightedPart(part);
-        Assert.AreSame(manager.HighlightMaterial, part.GetComponent<MeshRenderer>().sharedMaterial);
+        var glow = part.GetComponent<MeshRenderer>().sharedMaterial;
+        Assert.AreSame(BrainLabBrainColors.HighlightOf(BrainLabBrainColors.MaterialFor(BrainLabBrainColors.RegionOf(part.TechnicalName))), glow);
+        Assert.IsTrue(glow.IsKeywordEnabled("_EMISSION"));
+        BrainLabBrainColors.Next(manager);
+        Assert.AreSame(BrainLabBrainColors.HighlightOf(BrainLabBrainColors.MaterialFor(BrainLabBrainColors.RegionOf(part.TechnicalName))),
+            part.GetComponent<MeshRenderer>().sharedMaterial, "Switching the scheme keeps the glow in the new colours");
+        BrainLabBrainColors.Next(manager);
+        BrainLabBrainColors.Next(manager);
         manager.ClearHighlight();
         Assert.AreSame(BrainLabBrainColors.MaterialFor(BrainLabBrainColors.RegionOf(part.TechnicalName)), part.GetComponent<MeshRenderer>().sharedMaterial);
         BrainLabBrainColors.Next(manager);
@@ -288,11 +299,12 @@ public class BrainLabPlayModeTests
         yield return Grab(bot, manager.Parts.First(p => p.TechnicalName.StartsWith("Amygdala")));
 
         yield return Load(HubScene);
-        var board = GameObject.Find("BestTimeBoard");
+        var board = GameObject.Find("BestTimeBoard")?.GetComponent<BrainLabProgressBoard>();
         Assert.IsNotNull(board);
-        var text = board.GetComponentInChildren<TextMeshProUGUI>().text;
-        StringAssert.Contains("Изучено структур: 1", text);
-        StringAssert.Contains("Первое касание", text);
+        StringAssert.Contains("Изучено структур: 1", board.AllText);
+        StringAssert.Contains("Первое касание", board.AllText);
+        Assert.IsTrue(board.ShowsUnlocked(BrainLabAchievements.Id.FirstTouch), "Unlocked achievement is lit");
+        Assert.IsFalse(board.ShowsUnlocked(BrainLabAchievements.Id.Anatomist));
     }
 
     // ---------- bot helpers ----------

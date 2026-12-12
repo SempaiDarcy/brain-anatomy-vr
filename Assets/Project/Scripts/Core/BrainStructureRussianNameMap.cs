@@ -4,7 +4,8 @@ using System.Text;
 
 /// <summary>
 /// Central fallback map: technical mesh/object name → Russian anatomical label.
-/// ScriptableObject entries override these when present.
+/// ScriptableObject entries override these when present. The side is written after a comma
+/// ("Лобная доля, слева"), which reads correctly for every gender of the name.
 /// </summary>
 public static class BrainStructureRussianNameMap
 {
@@ -21,33 +22,33 @@ public static class BrainStructureRussianNameMap
         ["Choroid plexus of left lateral ventricle"] = "Сосудистое сплетение левого бокового желудочка",
         ["Choroid plexus of right lateral ventricle"] = "Сосудистое сплетение правого бокового желудочка",
         ["Cingulate Gyrus"] = "Поясная извилина",
-        ["Claustrum"] = "Перегородка",
-        ["Fimbria of hippocampus"] = "Складка гиппокампа",
-        ["Fornix Body"] = "Тело мозолистого тела",
+        ["Claustrum"] = "Ограда",
+        ["Fimbria of hippocampus"] = "Бахромка гиппокампа",
+        ["Fornix Body"] = "Тело свода",
         ["Frontal Lobe"] = "Лобная доля",
         ["Globus Pallidus"] = "Бледный шар",
         ["Hippocampal Formation"] = "Гиппокампальная формация",
         ["Hypothalamus"] = "Гипоталамус",
         ["Insula"] = "Островок",
-        ["Lamina terminalis"] = "Пластинка терминалис",
-        ["Left Brain Stem"] = "Ствол мозга (левый)",
-        ["Left Cerebellum"] = "Мозжечок (левый)",
-        ["Locus Ceruleus"] = "Синее пятно",
+        ["Lamina terminalis"] = "Терминальная пластинка",
+        ["Left Brain Stem"] = "Ствол мозга, левая половина",
+        ["Left Cerebellum"] = "Мозжечок, левая половина",
+        ["Locus Ceruleus"] = "Голубое пятно",
         ["Nucleus Accumbens"] = "Прилежащее ядро",
         ["Occipital Lobe"] = "Затылочная доля",
         ["Olfactory Tract"] = "Обонятельный тракт",
         ["Optic Chiasm"] = "Зрительный перекрёст",
         ["Optic Nerve"] = "Зрительный нерв",
         ["Optic Tract"] = "Зрительный тракт",
-        ["Parahippocampus"] = "Парагиппокамп",
+        ["Parahippocampus"] = "Парагиппокампальная извилина",
         ["Parietal Lobe"] = "Теменная доля",
         ["Post-commissural fornix branch"] = "Посткомиссуральная ветвь свода",
         ["Posterior commissure"] = "Задняя спайка",
         ["Pre-commissural fornix branch"] = "Прекомиссуральная ветвь свода",
         ["Putamen"] = "Скорлупа",
-        ["Right Brain Stem"] = "Ствол мозга (правый)",
-        ["Right Cerebellum"] = "Мозжечок (правый)",
-        ["Septal Nuclei"] = "Перегородочные ядра",
+        ["Right Brain Stem"] = "Ствол мозга, правая половина",
+        ["Right Cerebellum"] = "Мозжечок, правая половина",
+        ["Septal Nuclei"] = "Ядра перегородки",
         ["Septum Pellucidum"] = "Прозрачная перегородка",
         ["Temporal Lobe"] = "Височная доля",
         ["Thalamus"] = "Таламус",
@@ -96,11 +97,13 @@ public static class BrainStructureRussianNameMap
 
         sideSuffix = sideToken switch
         {
-            "L" => " (левый)",
-            "R" => " (правый)",
-            "M" => " (медиальный)",
-            "CL" => " (центральный левый)",
-            "CR" => " (центральный правый)",
+            "L" => ", слева",
+            "R" => ", справа",
+            "M" => ", средняя часть",
+            "M1" => ", средняя часть 1",
+            "M2" => ", средняя часть 2",
+            "CL" => ", слева, центральная часть",
+            "CR" => ", справа, центральная часть",
             _ => $" ({sideToken})",
         };
     }

@@ -32,9 +32,14 @@ public sealed class BrainLabTriggerZone : MonoBehaviour
         body.useGravity = false;
     }
 
+    /// <summary>Entries in the first seconds after the scene loads are ignored (the learner may arrive inside).</summary>
+    public float ArmAfterSeconds { get; set; }
+
     void OnTriggerEnter(Collider other)
     {
         if (other.GetComponentInParent<BrainLabPlayerProbe>() == null)
+            return;
+        if (Time.timeSinceLevelLoad < ArmAfterSeconds || BrainLabFade.IsSwitching)
             return;
         if (fireOnce && _fired)
             return;

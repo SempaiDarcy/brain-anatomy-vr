@@ -19,7 +19,11 @@ public static class BrainLabAchievements
         Flawless,
         Sprinter,
         Expert,
-        Traveller
+        Traveller,
+        Halfway,
+        Palette,
+        Tidy,
+        Curator
     }
 
     sealed class Definition
@@ -42,8 +46,17 @@ public static class BrainLabAchievements
         { Id.Flawless, new Definition("Без ошибок", "Пройдите задание ни разу не ошибившись") },
         { Id.Sprinter, new Definition("Спринтер", "Найдите 5 структур быстрее, чем за 60 секунд") },
         { Id.Expert, new Definition("Эксперт", "Пройдите оба режима поиска") },
-        { Id.Traveller, new Definition("Путешественник", "Войдите в лабораторию через портал") }
+        { Id.Traveller, new Definition("Путешественник", "Войдите в лабораторию через проём") },
+        { Id.Halfway, new Definition("Полпути", "Изучите половину структур модели") },
+        { Id.Palette, new Definition("Три взгляда", "Посмотрите модель во всех трёх цветовых схемах") },
+        { Id.Tidy, new Definition("Порядок в зале", "Соберите модель кнопкой «Вернуть все части»") },
+        { Id.Curator, new Definition("Витрина", "Рассмотрите 5 структур на демонстрационном мозге") }
     };
+
+    /// <summary>Title and condition of an achievement (for the progress board).</summary>
+    public static (string title, string description) Describe(Id id) => (Definitions[id].Title, Definitions[id].Description);
+
+    public static IEnumerable<Id> All => Definitions.Keys;
 
     public static event Action<Id> Unlocked;
 
@@ -85,6 +98,8 @@ public static class BrainLabAchievements
             Unlock(Id.FirstTouch);
         if (studied >= 10)
             Unlock(Id.Explorer);
+        if (total > 0 && studied * 2 >= total)
+            Unlock(Id.Halfway);
         if (total > 0 && studied >= total)
             Unlock(Id.Anatomist);
     }
@@ -113,10 +128,32 @@ public static class BrainLabAchievements
         return builder.ToString().TrimEnd();
     }
 
+    const string SchemesKey = "BrainAnatomy.SchemesSeen";
+    static readonly HashSet<string> ShowcaseSeen = new();
+
+    /// <summary>Called whenever a colour scheme is shown; all three seen unlocks "Три взгляда".</summary>
+    public static void OnSchemeShown(int scheme)
+    {
+        var seen = PlayerPrefs.GetInt(SchemesKey, 1) | (1 << scheme);
+        PlayerPrefs.SetInt(SchemesKey, seen);
+        if ((seen & 7) == 7)
+            Unlock(Id.Palette);
+    }
+
+    /// <summary>Called when a structure of the showcase brain is looked at.</summary>
+    public static void OnShowcaseStructure(string technicalName)
+    {
+        ShowcaseSeen.Add(BrainLabProgress.StructureKey(technicalName));
+        if (ShowcaseSeen.Count >= 5)
+            Unlock(Id.Curator);
+    }
+
     public static void ResetAll()
     {
         foreach (Id id in Enum.GetValues(typeof(Id)))
             PlayerPrefs.DeleteKey(KeyPrefix + id);
+        PlayerPrefs.DeleteKey(SchemesKey);
+        ShowcaseSeen.Clear();
         PlayerPrefs.Save();
     }
 }
