@@ -25,6 +25,20 @@ public sealed class BrainLabSpawn : MonoBehaviour
         spawn.StartCoroutine(spawn.Apply());
     }
 
+    // Safety net: whoever slips through a wall and falls off the floor is brought back to the start point.
+    void Update()
+    {
+        if (transform.position.y < -1.5f)
+        {
+            var body = GetComponentInChildren<CharacterController>();
+            if (body != null) body.enabled = false;
+            transform.position = new Vector3(transform.position.x, 0f, transform.position.z);
+            if (body != null) body.enabled = true;
+            StopAllCoroutines();
+            StartCoroutine(Apply());
+        }
+    }
+
     IEnumerator Apply()
     {
         var origin = GetComponent<XROrigin>();
