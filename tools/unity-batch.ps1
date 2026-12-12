@@ -2,9 +2,10 @@
 #   powershell -ExecutionPolicy Bypass -File tools\unity-batch.ps1 -Mode import     # import + compile, check the log for errors
 #   powershell -ExecutionPolicy Bypass -File tools\unity-batch.ps1 -Mode editmode   # EditMode tests  -> Logs\editmode-results.xml
 #   powershell -ExecutionPolicy Bypass -File tools\unity-batch.ps1 -Mode playmode   # PlayMode tests  -> Logs\playmode-results.xml
+#   powershell -ExecutionPolicy Bypass -File tools\unity-batch.ps1 -Mode screens    # screenshots of both scenes -> Logs\screens\*.png
 #   powershell -ExecutionPolicy Bypass -File tools\unity-batch.ps1 -Mode build      # Windows build   -> Builds\Windows\BrainAnatomyVR.exe
 param(
-    [ValidateSet('import', 'editmode', 'playmode', 'build')]
+    [ValidateSet('import', 'editmode', 'playmode', 'screens', 'build')]
     [string]$Mode = 'import',
     [string]$UnityVersion = '6000.6.6f1'
 )
@@ -24,6 +25,7 @@ switch ($Mode) {
     'import'   { $arguments += '-quit' }
     'editmode' { $arguments += @('-runTests', '-testPlatform', 'EditMode', '-testResults', (Join-Path $project 'Logs\editmode-results.xml')) }
     'playmode' { $arguments += @('-runTests', '-testPlatform', 'PlayMode', '-testResults', (Join-Path $project 'Logs\playmode-results.xml')) }
+    'screens'  { $arguments += @('-runTests', '-testPlatform', 'PlayMode', '-testCategory', 'Screenshots', '-testResults', (Join-Path $project 'Logs\screens-results.xml')) }
     'build'    { $arguments += @('-quit', '-executeMethod', 'BrainLabBuild.BuildWindows') }
 }
 

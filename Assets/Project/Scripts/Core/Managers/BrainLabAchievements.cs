@@ -106,7 +106,7 @@ public static class BrainLabAchievements
         builder.Append($"ДОСТИЖЕНИЯ {UnlockedCount}/{Total}\n");
         foreach (var pair in Definitions)
         {
-            var mark = IsUnlocked(pair.Key) ? "<color=#7FE3FF>✔</color>" : "<color=#5A6680>○</color>";
+            var mark = IsUnlocked(pair.Key) ? "<color=#0E8A8F>●</color>" : "<color=#A3ADB8>○</color>";
             builder.Append($"{mark} {pair.Value.Title}\n");
         }
 

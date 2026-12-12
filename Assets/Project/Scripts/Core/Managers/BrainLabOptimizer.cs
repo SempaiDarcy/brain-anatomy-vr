@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -6,8 +5,7 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Runtime optimisations that can be switched off to measure FPS "before" and "after"
 /// (see docs/performance.md and the FPS board in the laboratory):
-/// static batching of the room geometry, shadows only from the key light, no shadows from small decor,
-/// fewer floating particles.
+/// shadows only from the key light over the brain, no shadows from walls and furniture.
 /// </summary>
 public static class BrainLabOptimizer
 {
@@ -47,20 +45,14 @@ public static class BrainLabOptimizer
         if (room == null)
             return;
 
-        // Walls, floor strips and ceilings never move: combine them into static batches.
-        // The door leaf and its button move, so they are left out.
-        var staticObjects = new List<GameObject>();
+        // Room geometry and furniture do not need to cast shadows: the only shadow that helps reading
+        // the scene is the one under the brain model. Fewer shadow casters means a much cheaper
+        // shadow cube map for the brain light. Draw calls are already merged by the SRP Batcher.
         foreach (var renderer in room.GetComponentsInChildren<MeshRenderer>())
         {
-            var t = renderer.transform;
-            if (t.GetComponentInParent<BrainLabDoor>() != null || t.GetComponent<BrainLabDoorButton>() != null)
+            if (renderer.name.StartsWith("Pedestal"))
                 continue;
-
-            renderer.shadowCastingMode = renderer.name == "GlowStrip" ? ShadowCastingMode.Off : renderer.shadowCastingMode;
-            staticObjects.Add(renderer.gameObject);
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
-
-        if (staticObjects.Count > 1)
-            StaticBatchingUtility.Combine(staticObjects.ToArray(), room.gameObject);
     }
 }

@@ -7,26 +7,20 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Visual and audio dressing of both scenes, applied when a scene loads:
-/// a dark "neuro lab" palette with glowing accent lines, post-processing (PC), floating particles,
-/// orbiting neuron spheres, the hall entrance trigger zone with a light reveal, and the hub portal sphere.
+/// a light clinical palette, post-processing (PC), the furnished interior (BrainLabInterior),
+/// one UI style for all panels (BrainLabUiStyle), the hall entrance trigger zone with a light reveal,
+/// and the hub portal sphere.
 /// Everything is built in code so the scene files produced by the editor setup stay untouched.
 /// </summary>
 public sealed class BrainLabAtmosphere : MonoBehaviour
 {
-    const string MaterialFolder = "BrainLabMaterials/";
-    const float RoomHeight = 3.05f;
+    const float DimmedLight = 0.55f;
 
-    static readonly Color WallColor = new(0.17f, 0.21f, 0.29f);
-    static readonly Color FloorColor = new(0.09f, 0.11f, 0.15f);
-    static readonly Color CeilingColor = new(0.11f, 0.13f, 0.18f);
-    static readonly Color PedestalColor = new(0.24f, 0.28f, 0.36f);
+    static readonly Color DoorColor = new(0.80f, 0.84f, 0.86f);
 
     bool _hub;
-    Material _glowCyan;
-    Material _glowViolet;
-    Material _glowAmber;
-    Material _glowSoft;
-    Mesh _sphereMesh;
+    Material _accent;
+    Material _accentSoft;
     Light _brainLight;
     float _brainLightIntensity;
     readonly List<Light> _revealLights = new();
@@ -46,11 +40,8 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         // BrainLabSceneFlow removes the objects of the other scene with Object.Destroy, which completes at the end of the frame.
         yield return null;
 
-        _glowCyan = Resources.Load<Material>(MaterialFolder + "GlowCyan");
-        _glowViolet = Resources.Load<Material>(MaterialFolder + "GlowViolet");
-        _glowAmber = Resources.Load<Material>(MaterialFolder + "GlowAmber");
-        _glowSoft = Resources.Load<Material>(MaterialFolder + "GlowSoft");
-        _sphereMesh = CreateSphereMesh();
+        _accent = BrainLabLook.Emissive(BrainLabLook.TealLight, BrainLabLook.TealLight * 0.5f);
+        _accentSoft = BrainLabLook.Emissive(Color.white, new Color(0.55f, 0.75f, 0.78f));
 
         var camera = Camera.main;
         BrainLabPlayerProbe.AttachTo(camera);
@@ -59,23 +50,15 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         RestylePalette();
 
         var room = GameObject.Find("LabRoom");
-        if (room != null)
-            AddAccentLines(room.transform);
+        BrainLabInterior.Build(room != null ? room.transform : null, _hub);
 
         if (_hub)
             BuildHub();
         else
             BuildLab();
 
+        BrainLabUiStyle.ApplyToScene();
         BrainLabOptimizer.Apply(room != null ? room.transform : null);
-    }
-
-    static Mesh CreateSphereMesh()
-    {
-        var temp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        var mesh = temp.GetComponent<MeshFilter>().sharedMesh;
-        Destroy(temp);
-        return mesh;
     }
 
     // ---------- camera and post-processing ----------
@@ -85,7 +68,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         if (camera == null)
             return;
 
-        camera.backgroundColor = new Color(0.02f, 0.03f, 0.06f);
+        camera.backgroundColor = new Color(0.82f, 0.86f, 0.88f);
         var data = camera.GetUniversalAdditionalCameraData();
         if (data == null)
             return;
@@ -111,18 +94,22 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         volume.sharedProfile = profile;
 
         var bloom = profile.Add<Bloom>(true);
-        bloom.threshold.Override(0.95f);
-        bloom.intensity.Override(0.9f);
-        bloom.scatter.Override(0.65f);
-        bloom.tint.Override(new Color(0.85f, 0.95f, 1f));
+        bloom.threshold.Override(1.05f);
+        bloom.intensity.Override(0.3f);
+        bloom.scatter.Override(0.55f);
 
+        // Neutral tonemapping keeps the whites of a clinical room white instead of yellowish.
         var tonemapping = profile.Add<Tonemapping>(true);
-        tonemapping.mode.Override(TonemappingMode.ACES);
+        tonemapping.mode.Override(TonemappingMode.Neutral);
 
         var color = profile.Add<ColorAdjustments>(true);
-        color.postExposure.Override(0.35f);
-        color.contrast.Override(12f);
-        color.saturation.Override(8f);
+        color.postExposure.Override(0.15f);
+        color.contrast.Override(8f);
+        color.saturation.Override(-4f);
+
+        var vignette = profile.Add<Vignette>(true);
+        vignette.intensity.Override(0.18f);
+        vignette.smoothness.Override(0.5f);
 #endif
     }
 
@@ -131,14 +118,10 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
     static void RestylePalette()
     {
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.36f, 0.42f, 0.56f);
-        RenderSettings.ambientEquatorColor = new Color(0.22f, 0.26f, 0.36f);
-        RenderSettings.ambientGroundColor = new Color(0.10f, 0.11f, 0.15f);
-        RenderSettings.fog = true;
-        RenderSettings.fogMode = FogMode.Linear;
-        RenderSettings.fogColor = new Color(0.05f, 0.07f, 0.12f);
-        RenderSettings.fogStartDistance = 9f;
-        RenderSettings.fogEndDistance = 28f;
+        RenderSettings.ambientSkyColor = new Color(0.74f, 0.77f, 0.80f);
+        RenderSettings.ambientEquatorColor = new Color(0.64f, 0.66f, 0.69f);
+        RenderSettings.ambientGroundColor = new Color(0.66f, 0.67f, 0.69f);
+        RenderSettings.fog = false;
 
         var replacements = new Dictionary<Material, Material>();
         foreach (var renderer in FindObjectsByType<MeshRenderer>())
@@ -164,73 +147,29 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         float smoothness;
         switch (source.name.Replace(" (Instance)", string.Empty))
         {
-            case "LabWall": color = WallColor; smoothness = 0.25f; break;
-            case "LabFloor": color = FloorColor; smoothness = 0.72f; break;
-            case "LabCeiling": color = CeilingColor; smoothness = 0.15f; break;
-            case "LabPedestal": color = PedestalColor; smoothness = 0.55f; break;
+            case "LabWall": color = BrainLabLook.Wall; smoothness = 0.2f; break;
+            case "LabFloor": color = BrainLabLook.Floor; smoothness = 0.55f; break;
+            case "LabCeiling": color = BrainLabLook.Ceiling; smoothness = 0.1f; break;
+            case "LabPedestal": color = DoorColor; smoothness = 0.45f; break;
+            case "LabAccent": color = BrainLabLook.Teal; smoothness = 0.4f; break;
             default: return null;
         }
 
         // A copy, so the material assets in the project are never modified in Play Mode.
-        var material = new Material(source) { name = source.name + " (Neuro)", enableInstancing = true };
+        var material = new Material(source) { name = source.name + " (Clinic)", enableInstancing = true };
         if (material.HasProperty("_BaseColor"))
             material.SetColor("_BaseColor", color);
         if (material.HasProperty("_Color"))
             material.SetColor("_Color", color);
         if (material.HasProperty("_Smoothness"))
             material.SetFloat("_Smoothness", smoothness);
+        if (color == BrainLabLook.Ceiling)
+        {
+            // The ceiling only sees light from below; a faint glow keeps it white instead of grey.
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", new Color(0.42f, 0.43f, 0.44f));
+        }
         return material;
-    }
-
-    // ---------- glowing accent lines ----------
-
-    void AddAccentLines(Transform room)
-    {
-        var lines = new GameObject("NeuroAccentLines").transform;
-        lines.SetParent(room, false);
-
-        bool Has(string name) => room.Find(name) != null;
-
-        if (Has("StartRoomBackWall"))
-        {
-            Strip(lines, new Vector3(-2.52f, 0.04f, -4.5f), new Vector3(0.03f, 0.03f, 5f), _glowCyan);
-            Strip(lines, new Vector3(2.52f, 0.04f, -4.5f), new Vector3(0.03f, 0.03f, 5f), _glowCyan);
-            Strip(lines, new Vector3(0f, 0.04f, -6.92f), new Vector3(5.1f, 0.03f, 0.03f), _glowCyan);
-            Strip(lines, new Vector3(-2.52f, RoomHeight - 0.08f, -4.5f), new Vector3(0.03f, 0.03f, 5f), _glowViolet);
-            Strip(lines, new Vector3(2.52f, RoomHeight - 0.08f, -4.5f), new Vector3(0.03f, 0.03f, 5f), _glowViolet);
-        }
-
-        if (Has("CorridorLeftWall"))
-        {
-            Strip(lines, new Vector3(-0.97f, 0.04f, 1.7f), new Vector3(0.03f, 0.03f, 7.4f), _glowCyan);
-            Strip(lines, new Vector3(0.97f, 0.04f, 1.7f), new Vector3(0.03f, 0.03f, 7.4f), _glowCyan);
-            for (var z = -1.2f; z < 5f; z += 1.6f)
-                Strip(lines, new Vector3(0f, RoomHeight - 0.08f, z), new Vector3(1.6f, 0.025f, 0.06f), _glowSoft);
-        }
-
-        if (Has("BrainHallBackWall"))
-        {
-            Strip(lines, new Vector3(-2.52f, 0.04f, 8.2f), new Vector3(0.03f, 0.03f, 5.5f), _glowCyan);
-            Strip(lines, new Vector3(2.52f, 0.04f, 8.2f), new Vector3(0.03f, 0.03f, 5.5f), _glowCyan);
-            Strip(lines, new Vector3(0f, 0.04f, 10.92f), new Vector3(5.1f, 0.03f, 0.03f), _glowCyan);
-            Strip(lines, new Vector3(-2.52f, RoomHeight - 0.08f, 8.2f), new Vector3(0.03f, 0.03f, 5.5f), _glowViolet);
-            Strip(lines, new Vector3(2.52f, RoomHeight - 0.08f, 8.2f), new Vector3(0.03f, 0.03f, 5.5f), _glowViolet);
-            Strip(lines, new Vector3(0f, 1.2f, 10.9f), new Vector3(4.7f, 0.02f, 0.02f), _glowViolet);
-        }
-    }
-
-    static GameObject Strip(Transform parent, Vector3 position, Vector3 scale, Material material)
-    {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = "GlowStrip";
-        Destroy(go.GetComponent<Collider>());
-        go.transform.SetParent(parent, false);
-        go.transform.position = position;
-        go.transform.localScale = scale;
-        var renderer = go.GetComponent<MeshRenderer>();
-        renderer.sharedMaterial = material;
-        renderer.shadowCastingMode = ShadowCastingMode.Off;
-        return go;
     }
 
     // ---------- hub ----------
@@ -246,7 +185,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         pad.transform.SetParent(portalRoot.transform, false);
         pad.transform.localPosition = new Vector3(0f, 0.01f, 0f);
         pad.transform.localScale = new Vector3(0.9f, 0.01f, 0.9f);
-        pad.GetComponent<MeshRenderer>().sharedMaterial = _glowCyan;
+        pad.GetComponent<MeshRenderer>().sharedMaterial = _accent;
 
         // Unity Sphere primitive with a trigger SphereCollider: walking into it opens the laboratory.
         var orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -254,7 +193,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         orb.transform.SetParent(portalRoot.transform, false);
         orb.transform.localPosition = new Vector3(0f, 1.35f, 0f);
         orb.transform.localScale = Vector3.one * 0.55f;
-        orb.GetComponent<MeshRenderer>().sharedMaterial = _glowViolet;
+        orb.GetComponent<MeshRenderer>().sharedMaterial = BrainLabLook.Emissive(BrainLabLook.TealLight, BrainLabLook.TealLight * 0.45f);
         orb.AddComponent<BrainLabFloat>().Configure(0.06f, 0.6f, 25f);
         var zone = orb.AddComponent<BrainLabTriggerZone>();
         ((SphereCollider)orb.GetComponent<Collider>()).radius = 1.1f;
@@ -264,13 +203,12 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         light.transform.SetParent(portalRoot.transform, false);
         light.transform.localPosition = new Vector3(0f, 1.35f, 0f);
         light.type = LightType.Point;
-        light.color = new Color(0.65f, 0.45f, 1f);
+        light.color = BrainLabLook.TealLight;
         light.intensity = 1.6f;
         light.range = 3.2f;
         light.shadows = LightShadows.None;
 
         CreateOrbit(portalRoot.transform, new Vector3(0f, 1.35f, 0f), 0.48f, 5, 0.035f, 50f);
-        CreateMotes(new Vector3(0f, 1.5f, -4.5f), new Vector3(4.8f, 2.6f, 4.6f), 10f);
         CreateSignText(portalRoot.transform, new Vector3(0f, 2.15f, 0f), "ПОРТАЛ В ЛАБОРАТОРИЮ\nподойдите к сфере");
     }
 
@@ -296,13 +234,12 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         var pedestalTop = room != null ? room.transform.Find("PedestalTop") : null;
         if (pedestalTop != null)
         {
-            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            ring.name = "PedestalGlowRing";
-            Destroy(ring.GetComponent<Collider>());
-            ring.transform.position = pedestalTop.position + Vector3.up * 0.016f;
-            ring.transform.localScale = new Vector3(0.5f, 0.004f, 0.5f);
-            ring.GetComponent<MeshRenderer>().sharedMaterial = _glowCyan;
-            ring.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            // A thin teal trim under the white top of the pedestal.
+            var trim = new GameObject("PedestalTrim", typeof(MeshFilter), typeof(MeshRenderer));
+            trim.transform.position = pedestalTop.position - Vector3.up * 0.022f;
+            trim.GetComponent<MeshFilter>().sharedMesh = BrainLabLook.RoundedBox(new Vector3(0.47f, 0.014f, 0.47f), 0.004f);
+            trim.GetComponent<MeshRenderer>().sharedMaterial = _accent;
+            trim.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
         // Exhibit lights: warm key light from the scene plus cool coloured rim lights.
@@ -310,15 +247,12 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         if (_brainLight != null)
         {
             _brainLightIntensity = _brainLight.intensity;
-            _brainLight.intensity = _brainLightIntensity * 0.3f;
+            _brainLight.intensity = _brainLightIntensity * DimmedLight;
         }
 
-        _revealLights.Add(CreateRimLight("Rim Light Cyan", center + new Vector3(-1.1f, 0.6f, -0.4f), new Color(0.35f, 0.85f, 1f)));
-        _revealLights.Add(CreateRimLight("Rim Light Violet", center + new Vector3(1.1f, 0.6f, 0.5f), new Color(0.7f, 0.45f, 1f)));
-
-        CreateOrbit(null, center, 0.36f, 7, 0.022f, 22f);
-        CreateMotes(new Vector3(0f, 1.5f, 8.2f), new Vector3(4.8f, 2.8f, 5.4f), 16f);
-        CreateMotes(new Vector3(0f, 1.5f, 1.7f), new Vector3(1.8f, 2.6f, 7f), 5f);
+        // Exam-light style rim lights: cool white from the front left, a faint teal from the back right.
+        _revealLights.Add(CreateRimLight("Rim Light Front", center + new Vector3(-1.1f, 0.6f, -0.4f), new Color(0.92f, 0.96f, 1f)));
+        _revealLights.Add(CreateRimLight("Rim Light Back", center + new Vector3(1.1f, 0.6f, 0.5f), new Color(0.6f, 0.9f, 0.92f)));
 
         if (brain != null)
         {
@@ -380,9 +314,9 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         {
             var k = Mathf.SmoothStep(0f, 1f, t);
             if (_brainLight != null)
-                _brainLight.intensity = Mathf.Lerp(_brainLightIntensity * 0.3f, _brainLightIntensity, k);
+                _brainLight.intensity = Mathf.Lerp(_brainLightIntensity * DimmedLight, _brainLightIntensity, k);
             foreach (var light in _revealLights)
-                light.intensity = Mathf.Lerp(0f, 1.4f, k);
+                light.intensity = Mathf.Lerp(0f, 1.1f, k);
             if (_hum != null)
                 _hum.volume = Mathf.Lerp(0.12f, 0.3f, k);
             yield return null;
@@ -398,7 +332,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         pivot.position = center;
         pivot.gameObject.AddComponent<BrainLabFloat>().Configure(0f, 0f, speed);
 
-        var materials = new[] { _glowCyan, _glowViolet, _glowAmber };
+        var materials = new[] { _accent, _accentSoft };
         for (var i = 0; i < count; i++)
         {
             var angle = i * Mathf.PI * 2f / count;
@@ -413,54 +347,6 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             sphere.AddComponent<BrainLabFloat>().Configure(0.02f, 0.8f + i * 0.13f, 0f);
         }
-    }
-
-    void CreateMotes(Vector3 center, Vector3 size, float rate)
-    {
-        if (_glowSoft == null || _sphereMesh == null)
-            return;
-
-        var go = new GameObject("FloatingMotes");
-        go.transform.position = center;
-        var particles = go.AddComponent<ParticleSystem>();
-        particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-
-        var main = particles.main;
-        main.loop = true;
-        main.prewarm = true;
-        main.duration = 10f;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(7f, 11f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.01f, 0.05f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.006f, 0.016f);
-        main.maxParticles = BrainLabOptimizer.Enabled ? 120 : 400;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.gravityModifier = -0.002f;
-
-        var emission = particles.emission;
-        emission.rateOverTime = BrainLabOptimizer.Enabled ? rate : rate * 3f;
-
-        var shape = particles.shape;
-        shape.shapeType = ParticleSystemShapeType.Box;
-        shape.scale = size;
-
-        var noise = particles.noise;
-        noise.enabled = true;
-        noise.strength = 0.04f;
-        noise.frequency = 0.25f;
-
-        var sizeOverLifetime = particles.sizeOverLifetime;
-        sizeOverLifetime.enabled = true;
-        sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
-            new Keyframe(0f, 0f), new Keyframe(0.2f, 1f), new Keyframe(0.8f, 1f), new Keyframe(1f, 0f)));
-
-        var renderer = go.GetComponent<ParticleSystemRenderer>();
-        renderer.renderMode = ParticleSystemRenderMode.Mesh;
-        renderer.mesh = _sphereMesh;
-        renderer.sharedMaterial = _glowSoft;
-        renderer.shadowCastingMode = ShadowCastingMode.Off;
-        renderer.receiveShadows = false;
-
-        particles.Play();
     }
 
     static void CreateSignText(Transform parent, Vector3 localPosition, string value)
@@ -485,13 +371,10 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         labelRect.anchorMax = Vector2.one;
         labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
         var text = label.GetComponent<TMPro.TextMeshProUGUI>();
-        var font = FindAnyObjectByType<TMPro.TextMeshProUGUI>();
-        if (font != null && font != text)
-            text.font = font.font;
         text.text = value;
         text.fontSize = 34f;
         text.alignment = TMPro.TextAlignmentOptions.Center;
-        text.color = new Color(0.8f, 0.7f, 1f);
+        text.color = BrainLabLook.TextLight;
         text.raycastTarget = false;
     }
 

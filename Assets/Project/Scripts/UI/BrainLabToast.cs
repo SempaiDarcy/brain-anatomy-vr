@@ -43,7 +43,7 @@ public sealed class BrainLabToast : MonoBehaviour
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.worldCamera = camera;
         canvas.sortingOrder = 50;
-        go.GetComponent<Image>().color = new Color(0.05f, 0.09f, 0.16f, 0.92f);
+        go.GetComponent<Image>().color = new Color(0.97f, 0.98f, 0.98f, 0.97f);
         go.GetComponent<Image>().raycastTarget = false;
 
         var accent = new GameObject("Accent", typeof(RectTransform), typeof(Image));
@@ -52,12 +52,12 @@ public sealed class BrainLabToast : MonoBehaviour
         accentRect.anchorMin = new Vector2(0f, 0f);
         accentRect.anchorMax = new Vector2(0.012f, 1f);
         accentRect.offsetMin = accentRect.offsetMax = Vector2.zero;
-        accent.GetComponent<Image>().color = new Color(0.35f, 0.85f, 1f);
+        accent.GetComponent<Image>().color = BrainLabLook.Teal;
         accent.GetComponent<Image>().raycastTarget = false;
 
-        var font = FindAnyObjectByType<TextMeshProUGUI>()?.font;
-        CreateText(go.transform, "Title", title, 44f, FontStyles.Bold, new Color(0.55f, 0.9f, 1f), new Vector2(0.05f, 0.52f), new Vector2(0.97f, 0.94f), font);
-        CreateText(go.transform, "Body", body, 30f, FontStyles.Normal, new Color(0.9f, 0.94f, 1f), new Vector2(0.05f, 0.08f), new Vector2(0.97f, 0.52f), font);
+        var font = BrainLabUiStyle.Font != null ? BrainLabUiStyle.Font : FindAnyObjectByType<TextMeshProUGUI>()?.font;
+        CreateText(go.transform, "Title", title, 44f, FontStyles.Bold, BrainLabLook.Teal, new Vector2(0.05f, 0.52f), new Vector2(0.97f, 0.94f), font);
+        CreateText(go.transform, "Body", body, 30f, FontStyles.Normal, BrainLabLook.TextDark, new Vector2(0.05f, 0.08f), new Vector2(0.97f, 0.52f), font);
 
         _current = go.AddComponent<BrainLabToast>();
     }
