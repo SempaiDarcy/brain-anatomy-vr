@@ -17,6 +17,20 @@ public class BrainModelManager : MonoBehaviour
     public BrainStructureLabelDisplay LabelDisplay => labelDisplay;
     public IReadOnlyList<BrainStructurePart> Parts => _parts;
 
+    /// <summary>Someone is pointing at a part, holding one, or a part is on its way back.</summary>
+    public bool IsBusy
+    {
+        get
+        {
+            if (_highlightedPart != null)
+                return true;
+            foreach (var part in _parts)
+                if (part != null && part.IsAway)
+                    return true;
+            return false;
+        }
+    }
+
     public void AssignLabReferences(Material highlight, BrainStructureNameDatabase database, BrainStructureLabelDisplay label)
     {
         highlightMaterial = highlight;

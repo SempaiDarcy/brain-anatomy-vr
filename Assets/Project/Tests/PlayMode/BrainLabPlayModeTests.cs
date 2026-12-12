@@ -100,9 +100,10 @@ public class BrainLabPlayModeTests
         var bot = CreateBot();
         var manager = Object.FindAnyObjectByType<BrainModelManager>();
         var part = manager.Parts.First(p => BrainLabFindTask.Matches(p.TechnicalName, "Frontal Lobe"));
-        var home = part.transform.position;
 
         yield return Hover(bot, part);
+        // Taken after hovering: the brain turntable is paused from here on.
+        var home = part.transform.position;
         var label = Object.FindAnyObjectByType<BrainStructureLabelDisplay>(FindObjectsInactive.Include);
         Assert.IsNotNull(label);
 
@@ -113,6 +114,35 @@ public class BrainLabPlayModeTests
         manager.PutBackAllParts();
         yield return new WaitForSeconds(1.3f);
         Assert.Less(Vector3.Distance(part.transform.position, home), 0.01f, "Return-all puts the part back");
+    }
+
+    [UnityTest]
+    public IEnumerator Turntable_SpinsWhenIdleAndPausesWhilePointedAt()
+    {
+        BrainLabTurntable.Spinning = true;
+        yield return Load(LabScene);
+        var turntable = Object.FindAnyObjectByType<BrainLabTurntable>();
+        Assert.IsNotNull(turntable, "Brain turntable");
+        Assert.Greater(turntable.transform.lossyScale.x, 1.4f, "Brain shown larger");
+        Assert.IsNotNull(GameObject.Find("TurntableButton"), "Turntable on/off button");
+
+        yield return new WaitForSeconds(2f);
+        var before = turntable.transform.rotation;
+        yield return new WaitForSeconds(0.5f);
+        Assert.Greater(Quaternion.Angle(before, turntable.transform.rotation), 2f, "Turns while nobody points at it");
+
+        // Pointing a ray at a part highlights it (the bot hand has no ray, so highlight directly).
+        var manager = Object.FindAnyObjectByType<BrainModelManager>();
+        manager.SetHighlightedPart(manager.Parts.First(p => BrainLabFindTask.Matches(p.TechnicalName, "Frontal Lobe")));
+        yield return null;
+        before = turntable.transform.rotation;
+        yield return new WaitForSeconds(0.5f);
+        Assert.Less(Quaternion.Angle(before, turntable.transform.rotation), 0.01f, "Stops while a part is pointed at");
+
+        turntable.Toggle();
+        Assert.IsFalse(BrainLabTurntable.Spinning, "Button switches turning off");
+        turntable.Toggle();
+        Assert.IsTrue(BrainLabTurntable.Spinning);
     }
 
     [UnityTest]

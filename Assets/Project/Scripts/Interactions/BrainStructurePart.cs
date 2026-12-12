@@ -29,6 +29,9 @@ public class BrainStructurePart : MonoBehaviour
     public string TechnicalName => gameObject.name;
     public Transform LabelAnchor => transform;
 
+    /// <summary>Taken out of the brain, or still flying back to its place.</summary>
+    public bool IsAway => _isDetached || _inReturnAnimation;
+
     public void Initialize(BrainModelManager manager)
     {
         _manager = manager;
@@ -169,7 +172,7 @@ public class BrainStructurePart : MonoBehaviour
             yield break;
 
         var homeWorldPos = _originalParent.TransformPoint(_originalLocalPosition);
-        if (Vector3.Distance(transform.position, homeWorldPos) < 0.001f)
+        if (!_isDetached || Vector3.Distance(transform.position, homeWorldPos) < 0.001f)
         {
             QuickReset();
             yield break;
@@ -179,8 +182,10 @@ public class BrainStructurePart : MonoBehaviour
 
         var startPos = transform.position;
         var startRot = transform.rotation;
+        // Detached, so localScale is the world scale; aim for the size the part has inside the (scaled) brain.
         var startScale = transform.localScale;
         var targetWorldRot = _originalParent.rotation * _originalLocalRotation;
+        var targetWorldScale = Vector3.Scale(_originalParent.lossyScale, _originalLocalScale);
 
         var elapsed = 0f;
         while (elapsed < ReturnAnimationDuration)
@@ -190,7 +195,7 @@ public class BrainStructurePart : MonoBehaviour
 
             transform.position = Vector3.Lerp(startPos, homeWorldPos, t);
             transform.rotation = Quaternion.Slerp(startRot, targetWorldRot, t);
-            transform.localScale = Vector3.Lerp(startScale, _originalLocalScale, t);
+            transform.localScale = Vector3.Lerp(startScale, targetWorldScale, t);
             yield return null;
         }
 
