@@ -68,6 +68,9 @@ public static class BrainLabSceneFlow
             if (rig != null) rig.transform.position = new Vector3(0f, 0f, -1.4f);
         }
 
+        // Eyes at the start point of the scene, whatever the headset offset carried over from the last scene.
+        BrainLabSpawn.Place(rig, hub ? new Vector3(0f, 0f, -5.45f) : new Vector3(0f, 0f, -1.4f), Vector3.forward);
+
         BrainLabAudio.EnsureExists();
         CreateBoard(hub);
         if (!hub)
