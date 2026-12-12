@@ -155,6 +155,7 @@ public static class BrainLabSceneSetup
         EnsureDoorControl();
         EnsureStartMenu(labRoot.transform);
         EnsureChallengeMenu(labRoot.transform, taskPanel.GetComponent<BrainLabFindTask>());
+        BrainLabHallLayout.ApplyToOpenScene();
 
         EditorUtility.SetDirty(manager);
         EditorSceneManager.MarkSceneDirty(scene);

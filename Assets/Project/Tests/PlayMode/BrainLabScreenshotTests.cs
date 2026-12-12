@@ -42,12 +42,20 @@ public class BrainLabScreenshotTests
         yield return new WaitForSeconds(7.5f);
 
         yield return Shot("lab_door_open", new Vector3(0.4f, 1.6f, 3.4f), new Vector3(-0.3f, 1.3f, 6.6f));
-        yield return Shot("lab_hall_entrance", new Vector3(0f, 1.6f, 5.9f), new Vector3(0f, 1.2f, 10.5f));
-        yield return Shot("lab_back_wall", new Vector3(0f, 1.6f, 7.9f), new Vector3(0f, 1.6f, 11f));
-        yield return Shot("lab_brain", new Vector3(0.45f, 1.45f, 6.85f), new Vector3(0f, 1.12f, 7.55f));
-        yield return Shot("lab_left_side", new Vector3(1.2f, 1.6f, 7.2f), new Vector3(-2.5f, 1.1f, 9.4f));
-        yield return Shot("lab_right_side", new Vector3(-1.2f, 1.6f, 7.4f), new Vector3(2.5f, 1.1f, 8.4f));
-        yield return Shot("lab_back_to_door", new Vector3(0f, 1.6f, 10.2f), new Vector3(0f, 1.6f, 5.4f));
+        yield return Shot("lab_hall_entrance", new Vector3(0f, 1.6f, 5.0f), new Vector3(0f, 1.3f, 12f), 2.5f);
+        yield return Shot("lab_brain", new Vector3(0.35f, 1.55f, 7.35f), new Vector3(0f, 1.15f, 8.4f), 2.5f);
+        yield return Shot("lab_showcase", new Vector3(0.9f, 1.6f, 9.2f), new Vector3(0f, 1.4f, 11.75f), 1f);
+        var manager = Object.FindAnyObjectByType<BrainModelManager>();
+        BrainLabBrainColors.Set(BrainLabBrainColors.Scheme.Atlas, manager);
+        yield return Shot("lab_brain_atlas", new Vector3(0.35f, 1.55f, 7.35f), new Vector3(0f, 1.15f, 8.4f), 2.5f);
+        yield return Shot("lab_showcase_atlas", new Vector3(0.9f, 1.6f, 9.2f), new Vector3(0f, 1.4f, 11.75f), 1f);
+        BrainLabBrainColors.Set(BrainLabBrainColors.Scheme.Hologram, manager);
+        yield return Shot("lab_showcase_hologram", new Vector3(0.9f, 1.6f, 9.2f), new Vector3(0f, 1.4f, 11.75f), 1f);
+        BrainLabBrainColors.Set(BrainLabBrainColors.Scheme.Natural, manager);
+        yield return Shot("lab_left_side", new Vector3(1.4f, 1.6f, 7.0f), new Vector3(-3.5f, 1.3f, 10.2f), 2.5f);
+        yield return Shot("lab_right_side", new Vector3(-1.4f, 1.6f, 7.0f), new Vector3(3.5f, 1.3f, 9.4f), 2.5f);
+        yield return Shot("lab_stand_from_behind", new Vector3(-2.3f, 1.6f, 9.8f), new Vector3(-1.3f, 1.3f, 8.4f), 3f);
+        yield return Shot("lab_back_to_door", new Vector3(0f, 1.6f, 11f), new Vector3(0f, 1.5f, 5.4f), 2.5f);
     }
 
     static IEnumerator Settle(int frames)
@@ -56,7 +64,7 @@ public class BrainLabScreenshotTests
             yield return null;
     }
 
-    static IEnumerator Shot(string name, Vector3 eye, Vector3 target)
+    static IEnumerator Shot(string name, Vector3 eye, Vector3 target, float wait = 0f)
     {
         var camera = Camera.main;
         Assert.IsNotNull(camera);
@@ -66,6 +74,9 @@ public class BrainLabScreenshotTests
                 behaviour.enabled = false;
         camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye, Vector3.up));
         camera.fieldOfView = 70f;
+        // Time for stands to turn to the new viewpoint and the guide card to catch up.
+        if (wait > 0f)
+            yield return new WaitForSeconds(wait);
 
         var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
         camera.targetTexture = rt;

@@ -155,8 +155,8 @@ public sealed class BrainLabInterior : MonoBehaviour
         CeilingPanels(new[]
         {
             new Vector3(0f, 0f, -0.6f), new Vector3(0f, 0f, 1.7f), new Vector3(0f, 0f, 4.0f),
-            new Vector3(-1.3f, 0f, 6.6f), new Vector3(1.3f, 0f, 6.6f), new Vector3(-1.3f, 0f, 8.3f),
-            new Vector3(1.3f, 0f, 8.3f), new Vector3(-1.3f, 0f, 10.0f), new Vector3(1.3f, 0f, 10.0f)
+            new Vector3(-1.8f, 0f, 6.6f), new Vector3(1.8f, 0f, 6.6f), new Vector3(0f, 0f, 8.4f),
+            new Vector3(-1.8f, 0f, 10.2f), new Vector3(1.8f, 0f, 10.2f), new Vector3(-1.8f, 0f, 12.1f), new Vector3(1.8f, 0f, 12.1f)
         });
 
         DoorHandle();
@@ -181,23 +181,26 @@ public sealed class BrainLabInterior : MonoBehaviour
             BrainLabLook.SagittalMri, "Сагиттальный срез", "мозжечок и ствол мозга внизу справа");
         Sign(new Vector3(0f, 2.62f, 5.33f), Facing.South, new Vector2(1.9f, 0.28f), "АНАТОМИЧЕСКИЙ ЗАЛ");
 
-        // Hall back wall: MRI wall screen in the middle, EEG on the left, X-ray light box on the right.
-        Monitor("MRI Wall Screen", new Vector3(0f, 1.78f, 10.93f), Facing.South, new Vector2(1.7f, 0.95f),
+        // Hall (7.2 x 7.6 m): the showcase brain in the middle of the back wall with the EEG and the X-ray
+        // light box either side; the MRI screen above the microscope table on the left wall.
+        const float back = 12.93f;
+        Monitor("MRI Wall Screen", new Vector3(-3.53f, 1.82f, 10.4f), Facing.East, new Vector2(1.5f, 0.84f),
             BrainLabLook.AxialMri, "МРТ головного мозга", "аксиальный срез на уровне базальных ядер");
-        EegMonitor(new Vector3(-1.75f, 1.68f, 10.93f), Facing.South, new Vector2(1.0f, 0.6f));
-        LightBox(new Vector3(1.6f, 1.68f, 10.93f), Facing.South);
+        EegMonitor(new Vector3(-2.2f, 1.7f, back), Facing.South, new Vector2(1.1f, 0.66f));
+        LightBox(new Vector3(2.2f, 1.7f, back), Facing.South);
         Clock(new Vector3(0f, 2.62f, 5.47f), Facing.North);
 
         // Furniture along the side walls, leaving the centre of the hall free around the pedestal.
-        var leftTable = LabTable(new Vector3(-2.17f, 0f, 9.7f), Facing.East, 1.4f);
+        // Furniture stands against the walls; the 1.5 m around the pedestal, the stands and the door swing stay free.
+        var leftTable = LabTable(new Vector3(-3.17f, 0f, 10.4f), Facing.East, 1.4f);
         Microscope(leftTable, new Vector3(-0.3f, 0f, 0f));
         SpecimenJars(leftTable, new Vector3(0.35f, 0f, 0.05f));
-        var rightTable = LabTable(new Vector3(2.17f, 0f, 8.9f), Facing.West, 1.4f);
+        var rightTable = LabTable(new Vector3(3.17f, 0f, 10.2f), Facing.West, 1.4f);
         SpecimenJars(rightTable, new Vector3(-0.35f, 0f, 0.05f));
         Tablet(rightTable, new Vector3(0.25f, 0f, 0.02f));
-        Cabinet(new Vector3(2.31f, 0f, 10.35f), Facing.West);
-        Cabinet(new Vector3(-2.31f, 0f, 6.1f), Facing.East);
-        MedicalCart(new Vector3(2.1f, 0f, 6.15f), Facing.West);
+        Cabinet(new Vector3(3.31f, 0f, 12.2f), Facing.West);
+        Cabinet(new Vector3(-3.31f, 0f, 12.2f), Facing.East);
+        MedicalCart(new Vector3(-3.1f, 0f, 8.7f), Facing.East);
 
         // Graphite pedestal so the coloured brain stands out against the light room.
         if (room != null)

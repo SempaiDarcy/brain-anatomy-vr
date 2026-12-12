@@ -71,7 +71,7 @@ public static class BrainLabSceneFlow
         BrainLabAudio.EnsureExists();
         CreateBoard(hub);
         if (!hub)
-            BrainLabPerformanceBoard.Create(new Vector3(-2.45f, 1.55f, 7.6f), new Vector3(0f, 1.5f, 7.6f));
+            BrainLabPerformanceBoard.Create(new Vector3(-3.5f, 1.62f, 7.3f), new Vector3(0f, 1.62f, 7.3f)); // on the left wall of the hall
         BrainLabAtmosphere.Build(hub);
         AddButtonSounds();
     }
@@ -129,11 +129,20 @@ public static class BrainLabSceneFlow
         var rect = board.GetComponent<RectTransform>();
         rect.sizeDelta = new Vector2(600f, hub ? 640f : 340f);
         rect.localScale = Vector3.one * 0.0015f;
-        rect.position = hub ? new Vector3(1.25f, 1.5f, -3.9f) : new Vector3(1.3f, 1.5f, 6.2f);
         var eye = GameObject.Find("Main Camera");
-        var toEye = (eye != null ? eye.transform.position : new Vector3(0f, 1.5f, hub ? -5.45f : 3f)) - rect.position;
-        toEye.y = 0f;
-        if (toEye.sqrMagnitude > 0.001f) rect.rotation = Quaternion.LookRotation(-toEye.normalized, Vector3.up);
+        if (hub)
+        {
+            rect.position = new Vector3(1.25f, 1.5f, -3.9f);
+            var toEye = (eye != null ? eye.transform.position : new Vector3(0f, 1.5f, -5.45f)) - rect.position;
+            toEye.y = 0f;
+            if (toEye.sqrMagnitude > 0.001f) rect.rotation = Quaternion.LookRotation(-toEye.normalized, Vector3.up);
+        }
+        else
+        {
+            // Mounted on the right wall of the hall, out of the way.
+            rect.position = new Vector3(3.5f, 1.62f, 7.3f);
+            rect.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up);
+        }
         var canvas = board.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.worldCamera = eye != null ? eye.GetComponent<Camera>() : Camera.main;

@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 /// Visual and audio dressing of both scenes, applied when a scene loads:
 /// a light clinical palette, post-processing (PC), the furnished interior (BrainLabInterior),
 /// one UI style for all panels (BrainLabUiStyle), the hall entrance trigger zone with a light reveal,
-/// and the hub portal sphere.
+/// the hub doorway, stands that turn to the learner and the step-by-step guide.
 /// Everything is built in code so the scene files produced by the editor setup stay untouched.
 /// </summary>
 public sealed class BrainLabAtmosphere : MonoBehaviour
@@ -57,8 +57,34 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         else
             BuildLab();
 
+        MakeStands();
         BrainLabUiStyle.ApplyToScene();
         BrainLabOptimizer.Apply(room != null ? room.transform : null);
+        BrainLabGuide.Create(_hub);
+    }
+
+    /// <summary>Free-standing panels get a post and turn to the learner; wall boards stay where they are.</summary>
+    void MakeStands()
+    {
+        if (_hub)
+        {
+            var menu = GameObject.Find("StartMenu");
+            if (menu != null)
+                BrainLabStand.Make(menu.transform, menu.transform);
+            var board = GameObject.Find("BestTimeBoard");
+            if (board != null)
+                BrainLabStand.Make(board.transform, board.transform);
+            return;
+        }
+
+        foreach (var (anchorName, panelName) in new[] { ("TaskPanelAnchor", "TaskPanel"), ("ChallengeMenuAnchor", "ChallengeMenu"), ("ReturnAllButtonAnchor", null) })
+        {
+            var anchor = GameObject.Find(anchorName);
+            if (anchor == null)
+                continue;
+            var panel = panelName != null ? anchor.transform.Find(panelName) : anchor.transform;
+            BrainLabStand.Make(anchor.transform, panel != null ? panel : anchor.transform);
+        }
     }
 
     // ---------- camera and post-processing ----------
@@ -248,7 +274,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
     void BuildLab()
     {
         var brain = GameObject.Find("MainBrain");
-        var center = new Vector3(0f, 1.12f, 7.55f);
+        var center = new Vector3(0f, 1.12f, 8.4f);
         if (brain != null && TryGetBounds(brain.transform, out var bounds))
             center = bounds.center;
 
@@ -284,7 +310,7 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
         // Trigger collider across the hall entrance, just behind the door.
         var zoneGo = new GameObject("HallEntranceTrigger", typeof(BoxCollider));
         zoneGo.transform.position = new Vector3(0f, 1.5f, 6.15f);
-        ((BoxCollider)zoneGo.GetComponent<Collider>()).size = new Vector3(5f, 3f, 1.1f);
+        ((BoxCollider)zoneGo.GetComponent<Collider>()).size = new Vector3(7f, 3f, 1.1f);
         _hallZone = zoneGo.AddComponent<BrainLabTriggerZone>();
         _hallZone.Entered += () => StartCoroutine(RevealHall(true));
 

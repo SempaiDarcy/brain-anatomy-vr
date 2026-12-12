@@ -16,6 +16,10 @@ public class BrainModelManager : MonoBehaviour
     public BrainStructureNameDatabase NameDatabase => nameDatabase;
     public BrainStructureLabelDisplay LabelDisplay => labelDisplay;
     public IReadOnlyList<BrainStructurePart> Parts => _parts;
+    public BrainStructurePart HighlightedPart => _highlightedPart;
+
+    /// <summary>Raised by "Вернуть все части".</summary>
+    public event System.Action PartsReturned;
 
     /// <summary>Someone is pointing at a part, holding one, or a part is on its way back.</summary>
     public bool IsBusy
@@ -110,5 +114,7 @@ public class BrainModelManager : MonoBehaviour
             part.StopReturnAnimation();
             part.StartReturnAnimation();
         }
+
+        PartsReturned?.Invoke();
     }
 }

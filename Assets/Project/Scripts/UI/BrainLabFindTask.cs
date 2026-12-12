@@ -48,8 +48,21 @@ public class BrainLabFindTask : MonoBehaviour
         if (taskCanvas == null)
             taskCanvas = GetComponent<Canvas>();
 
-        if (taskCanvas != null)
-            taskCanvas.enabled = false;
+        // The panel stands by the brain from the start and says what to do, instead of an empty stand.
+        ShowIdle();
+    }
+
+    void ShowIdle()
+    {
+        if (titleText != null)
+            titleText.text = "Задание";
+        if (progressText != null)
+            progressText.text = "Задание не выбрано";
+        if (promptText != null)
+            promptText.text = "Выберите режим на стойке у входа справа";
+        SetFeedback("«Обучение» — найти 3 структуры, «На скорость» — 5 на время.", new Color(0.36f, 0.42f, 0.48f));
+        if (restartButton != null)
+            restartButton.gameObject.SetActive(false);
     }
 
     void OnDestroy()
@@ -60,6 +73,9 @@ public class BrainLabFindTask : MonoBehaviour
         if (restartButton != null)
             restartButton.onClick.RemoveListener(Restart);
     }
+
+    /// <summary>A challenge has been started from the menu.</summary>
+    public bool Started => _started;
 
     public void Restart()
     {
@@ -84,8 +100,8 @@ public class BrainLabFindTask : MonoBehaviour
         _finishedTime = 0f;
         _startedAt = Time.realtimeSinceStartup;
 
-        if (taskCanvas != null)
-            taskCanvas.enabled = _started;
+        if (restartButton != null)
+            restartButton.gameObject.SetActive(true);
 
         if (!_started)
         {

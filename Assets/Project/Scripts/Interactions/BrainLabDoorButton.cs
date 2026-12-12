@@ -42,8 +42,8 @@ public sealed class BrainLabDoorButton : MonoBehaviour
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            // Down to 35 degrees and back up.
-            var angle = -35f * Mathf.Sin(Mathf.Clamp01(elapsed / duration) * Mathf.PI);
+            // The lever points at the hinge (local -X): a positive turn about Z takes its free end down, like a real handle.
+            var angle = 35f * Mathf.Sin(Mathf.Clamp01(elapsed / duration) * Mathf.PI);
             foreach (var lever in _levers)
                 if (lever != null)
                     lever.localRotation = Quaternion.Euler(0f, 0f, angle);

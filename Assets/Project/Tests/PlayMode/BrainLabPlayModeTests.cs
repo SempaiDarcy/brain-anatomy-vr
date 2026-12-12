@@ -103,7 +103,6 @@ public class BrainLabPlayModeTests
         var part = manager.Parts.First(p => BrainLabFindTask.Matches(p.TechnicalName, "Frontal Lobe"));
 
         yield return Hover(bot, part);
-        // Taken after hovering: the brain turntable is paused from here on.
         var home = part.transform.position;
         var label = Object.FindAnyObjectByType<BrainStructureLabelDisplay>(FindObjectsInactive.Include);
         Assert.IsNotNull(label);
@@ -118,32 +117,85 @@ public class BrainLabPlayModeTests
     }
 
     [UnityTest]
-    public IEnumerator Turntable_SpinsWhenIdleAndPausesWhilePointedAt()
+    public IEnumerator Exhibit_TrainingBrainStillShowcaseTurnsColoursSwitch()
     {
-        BrainLabTurntable.Spinning = true;
+        PlayerPrefs.DeleteKey("BrainAnatomy.ColorScheme");
         yield return Load(LabScene);
-        var turntable = Object.FindAnyObjectByType<BrainLabTurntable>();
-        Assert.IsNotNull(turntable, "Brain turntable");
-        Assert.Greater(turntable.transform.lossyScale.x, 1.4f, "Brain shown larger");
-        Assert.IsNotNull(GameObject.Find("TurntableButton"), "Turntable on/off button");
-
-        yield return new WaitForSeconds(2f);
-        var before = turntable.transform.rotation;
-        yield return new WaitForSeconds(0.5f);
-        Assert.Greater(Quaternion.Angle(before, turntable.transform.rotation), 2f, "Turns while nobody points at it");
-
-        // Pointing a ray at a part highlights it (the bot hand has no ray, so highlight directly).
         var manager = Object.FindAnyObjectByType<BrainModelManager>();
-        manager.SetHighlightedPart(manager.Parts.First(p => BrainLabFindTask.Matches(p.TechnicalName, "Frontal Lobe")));
-        yield return null;
-        before = turntable.transform.rotation;
-        yield return new WaitForSeconds(0.5f);
-        Assert.Less(Quaternion.Angle(before, turntable.transform.rotation), 0.01f, "Stops while a part is pointed at");
+        var part = manager.Parts.First(p => BrainLabFindTask.Matches(p.TechnicalName, "Frontal Lobe"));
+        Assert.IsNotNull(GameObject.Find("TrainingBrainScale"), "Training brain shown larger");
 
-        turntable.Toggle();
-        Assert.IsFalse(BrainLabTurntable.Spinning, "Button switches turning off");
-        turntable.Toggle();
-        Assert.IsTrue(BrainLabTurntable.Spinning);
+        // The training brain does not move by itself any more.
+        var pose = part.transform.position;
+        yield return new WaitForSeconds(1f);
+        Assert.Less(Vector3.Distance(pose, part.transform.position), 0.0001f, "Training brain stays still");
+
+        // The showcase brain turns on its own, far from the pedestal, and cannot be grabbed.
+        var showcase = BrainLabExhibit.Showcase;
+        Assert.IsNotNull(showcase, "Showcase brain");
+        Assert.Greater(showcase.position.z - part.transform.position.z, 2.5f, "Showcase stands at the back of the hall");
+        Assert.AreEqual(0, showcase.GetComponentsInChildren<Collider>().Length, "Showcase has no colliders");
+        var spinner = showcase.Find("ShowcaseSpinner");
+        var before = spinner.rotation;
+        yield return new WaitForSeconds(0.5f);
+        Assert.Greater(Quaternion.Angle(before, spinner.rotation), 3f, "Showcase turns");
+        Assert.Greater(showcase.GetComponentsInChildren<MeshRenderer>().Length, 50, "Showcase copies the structures");
+
+        // Colour scheme button cycles the schemes on both brains.
+        Assert.IsNotNull(GameObject.Find("ColorSchemeButton"), "Colour button");
+        Assert.AreEqual(BrainLabBrainColors.Scheme.Natural, BrainLabBrainColors.Current);
+        var naturalMaterial = part.GetComponent<MeshRenderer>().sharedMaterial;
+        BrainLabBrainColors.Next(manager);
+        Assert.AreEqual(BrainLabBrainColors.Scheme.Atlas, BrainLabBrainColors.Current);
+        Assert.AreNotSame(naturalMaterial, part.GetComponent<MeshRenderer>().sharedMaterial, "Training brain recoloured");
+        var showcaseFrontal = showcase.GetComponentsInChildren<MeshRenderer>().First(r => r.name == part.name);
+        Assert.AreSame(part.GetComponent<MeshRenderer>().sharedMaterial, showcaseFrontal.sharedMaterial, "Showcase recoloured the same way");
+
+        // Highlight still wins over the scheme, and the scheme comes back after it.
+        manager.SetHighlightedPart(part);
+        Assert.AreSame(manager.HighlightMaterial, part.GetComponent<MeshRenderer>().sharedMaterial);
+        manager.ClearHighlight();
+        Assert.AreSame(BrainLabBrainColors.MaterialFor(BrainLabBrainColors.RegionOf(part.TechnicalName)), part.GetComponent<MeshRenderer>().sharedMaterial);
+        BrainLabBrainColors.Next(manager);
+        BrainLabBrainColors.Next(manager);
+        Assert.AreEqual(BrainLabBrainColors.Scheme.Natural, BrainLabBrainColors.Current, "Three schemes, then back");
+    }
+
+    [UnityTest]
+    public IEnumerator Lab_StandsFaceTheLearnerAndGuideLeads()
+    {
+        yield return Load(LabScene);
+        yield return new WaitForSeconds(0.3f);
+        var guide = BrainLabGuide.Instance;
+        Assert.IsNotNull(guide, "Step-by-step guide");
+        Assert.AreEqual(0, guide.StepIndex, "Guide starts at the first step");
+        StringAssert.Contains("коридору", guide.CurrentTitle);
+
+        var stand = GameObject.Find("TaskPanelAnchor").GetComponent<BrainLabStand>();
+        Assert.IsNotNull(stand, "Task panel is on a turning stand");
+        Assert.IsNotNull(GameObject.Find("ChallengeMenuAnchor").GetComponent<BrainLabStand>(), "Challenge menu on a stand");
+
+        // Walk behind the task stand: it turns round to show its front.
+        // Move the rig (the tracked camera inside it follows), as walking would.
+        var camera = Camera.main.transform;
+        var rig = GameObject.Find("XR Origin (XR Rig)").transform;
+        void PutEyeAt(Vector3 eye) => rig.position += new Vector3(eye.x - camera.position.x, 0f, eye.z - camera.position.z);
+        PutEyeAt(stand.transform.position + new Vector3(-1.2f, 0f, 1.2f));
+        yield return new WaitForSeconds(2.5f);
+        var toCamera = Vector3.ProjectOnPlane(camera.position - stand.transform.position, Vector3.up).normalized;
+        Assert.Greater(Vector3.Dot(-stand.transform.forward, toCamera), 0.9f, "Stand front faces the learner");
+
+        // The door swing never touches a stand: the challenge stand is outside the swing radius.
+        var hinge = Object.FindAnyObjectByType<BrainLabDoor>().transform.position;
+        var challenge = GameObject.Find("ChallengeMenuAnchor").transform.position;
+        Assert.Greater(Vector3.Distance(new Vector3(hinge.x, 0f, hinge.z), new Vector3(challenge.x, 0f, challenge.z)), 2.2f);
+
+        PutEyeAt(new Vector3(0f, 0f, 4f));
+        yield return new WaitForSeconds(1.2f);
+        Assert.AreEqual(1, guide.StepIndex, "Walking down the corridor ticks the first step");
+        Object.FindAnyObjectByType<BrainLabDoor>().SetOpen(true);
+        yield return new WaitForSeconds(1.2f);
+        Assert.AreEqual(2, guide.StepIndex, "Opening the door ticks the second step");
     }
 
     [UnityTest]
@@ -258,7 +310,7 @@ public class BrainLabPlayModeTests
 
         // No collider: the bot hand never hovers anything by itself, only through the calls below.
         var go = new GameObject("TestBotHand");
-        go.transform.position = new Vector3(0f, 1.2f, 7.2f);
+        go.transform.position = new Vector3(0f, 1.2f, 8.0f);
         var interactor = go.AddComponent<XRDirectInteractor>();
         interactor.interactionManager = manager;
         return new Bot { manager = manager, interactor = interactor };

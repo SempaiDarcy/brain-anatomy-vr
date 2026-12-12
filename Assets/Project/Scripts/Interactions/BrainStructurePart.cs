@@ -131,6 +131,16 @@ public class BrainStructurePart : MonoBehaviour
             _meshRenderer.material = _manager.HighlightMaterial;
     }
 
+    /// <summary>New resting material (colour scheme switch); shown at once unless the part is highlighted.</summary>
+    public void SetBaseMaterial(Material material, bool highlighted)
+    {
+        if (material == null)
+            return;
+        _originalMaterial = material;
+        if (!highlighted)
+            _meshRenderer.sharedMaterial = material;
+    }
+
     public void RestoreOriginalMaterial()
     {
         if (_originalMaterial != null)

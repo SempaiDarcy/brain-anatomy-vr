@@ -21,13 +21,22 @@ public class BrainLabSceneBootstrap : MonoBehaviour
             foreach (var part in existing)
                 brainManager.RegisterPart(part);
             UpdateStructureTotal();
-            BrainLabTurntable.Create(mainBrainRoot, brainManager);
+            SetUpExhibit();
             return;
         }
 
         BrainLabPartConfigurator.ConfigureStructureParts(mainBrainRoot, brainManager);
         UpdateStructureTotal();
-        BrainLabTurntable.Create(mainBrainRoot, brainManager);
+        SetUpExhibit();
+    }
+
+    // Still, larger training brain; a separate turning showcase copy; colour scheme and its button.
+    void SetUpExhibit()
+    {
+        BrainLabExhibit.EnlargeTrainingBrain(mainBrainRoot);
+        BrainLabExhibit.CreateShowcase(mainBrainRoot);
+        BrainLabBrainColors.ApplyTo(brainManager);
+        BrainLabStand.AddColorButton(brainManager);
     }
 
     void UpdateStructureTotal()

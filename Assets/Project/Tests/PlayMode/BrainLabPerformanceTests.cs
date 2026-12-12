@@ -103,7 +103,7 @@ public class BrainLabPerformanceTests
         var rig = camera.transform.root;
         rig.position = new Vector3(0f, 0f, 3.6f);
         camera.transform.position = new Vector3(0f, 1.6f, 3.6f);
-        camera.transform.LookAt(new Vector3(0f, 1.12f, 7.55f));
+        camera.transform.LookAt(new Vector3(0f, 1.12f, 8.4f));
 
         for (var i = 0; i < WarmupFrames; i++)
             yield return null;

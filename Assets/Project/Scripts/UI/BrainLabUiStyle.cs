@@ -71,6 +71,13 @@ public static class BrainLabUiStyle
         {
             var role = Classify(image, buttonImages.Contains(image));
             roles[image] = role;
+            if (role is Role.Panel or Role.Primary or Role.Secondary or Role.Warning)
+            {
+                // Rounded corners, like the cards of a medical device interface.
+                image.sprite = Rounded;
+                image.type = Image.Type.Sliced;
+                image.pixelsPerUnitMultiplier = role == Role.Panel ? 1f : 1.6f;
+            }
             switch (role)
             {
                 case Role.Panel: image.color = BrainLabLook.Panel; break;
@@ -85,6 +92,14 @@ public static class BrainLabUiStyle
         {
             if (font != null)
                 text.font = font;
+            if (text.name == "Title" && BackgroundOf(text.transform, roles) == Role.Panel)
+            {
+                // Headings in the deep teal of the interface, semibold, with letter spacing.
+                text.color = TitleColor;
+                text.fontStyle |= FontStyles.Bold;
+                text.characterSpacing = 2f;
+                continue;
+            }
 
             var background = BackgroundOf(text.transform, roles);
             text.color = background switch
@@ -100,7 +115,7 @@ public static class BrainLabUiStyle
             // Cards get a light frame like a mounted display; bare text (a sign) gets a navy plate.
             var root = canvas.GetComponent<Image>();
             var card = root != null && roles.TryGetValue(root, out var rootRole) && rootRole == Role.Panel;
-            AddBackPlate((RectTransform)canvas, card ? new Color(0.80f, 0.83f, 0.86f) : BrainLabLook.Navy);
+            AddBackPlate((RectTransform)canvas, card ? Bezel : BrainLabLook.Navy, card);
         }
     }
 
@@ -150,7 +165,38 @@ public static class BrainLabUiStyle
         return saturation < 0.25f && value > 0.3f && value < 0.6f;
     }
 
-    static void AddBackPlate(RectTransform canvas, Color color)
+    static readonly Color TitleColor = new(0.03f, 0.33f, 0.37f);
+    static readonly Color Bezel = new(0.19f, 0.22f, 0.26f);
+    static Sprite _rounded;
+
+    /// <summary>A white rounded rectangle for 9-slicing (corner radius 20 canvas units).</summary>
+    public static Sprite Rounded
+    {
+        get
+        {
+            if (_rounded != null)
+                return _rounded;
+            const int size = 64;
+            const float radius = 20f;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "Rounded UI", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                // Distance outside the rounded rectangle, anti-aliased over one pixel.
+                var cx = Mathf.Max(0f, Mathf.Abs(x + 0.5f - size * 0.5f) - (size * 0.5f - radius));
+                var cy = Mathf.Max(0f, Mathf.Abs(y + 0.5f - size * 0.5f) - (size * 0.5f - radius));
+                var alpha = Mathf.Clamp01(radius + 0.5f - Mathf.Sqrt(cx * cx + cy * cy));
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            _rounded = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(22, 22, 22, 22));
+            return _rounded;
+        }
+    }
+
+    static void AddBackPlate(RectTransform canvas, Color color, bool card = false)
     {
         if (canvas.Find("BackPlate") != null)
             return;
@@ -171,5 +217,29 @@ public static class BrainLabUiStyle
         var worldSize = new Vector3((size.x + margin * 2f) * scale.x, (size.y + margin * 2f) * scale.y, 0.025f);
         plate.GetComponent<MeshFilter>().sharedMesh = BrainLabLook.RoundedBox(worldSize, 0.01f);
         plate.GetComponent<MeshRenderer>().sharedMaterial = BrainLabLook.Lit(color, 0.5f, 0.1f);
+        if (!card)
+            return;
+
+        // A device housing: a thin teal light strip along the top edge and the lab emblem on the back.
+        var strip = new GameObject("BezelStrip", typeof(MeshFilter), typeof(MeshRenderer));
+        strip.transform.SetParent(plate.transform, false);
+        strip.transform.localPosition = new Vector3(0f, worldSize.y * 0.5f - 0.006f, -0.0131f);
+        strip.GetComponent<MeshFilter>().sharedMesh = BrainLabLook.RoundedBox(new Vector3(worldSize.x * 0.4f, 0.005f, 0.002f), 0.001f);
+        strip.GetComponent<MeshRenderer>().sharedMaterial = BrainLabLook.Emissive(BrainLabLook.TealLight, BrainLabLook.TealLight * 1.2f);
+
+        var emblem = new GameObject("BackEmblem", typeof(TextMeshPro));
+        emblem.transform.SetParent(plate.transform, false);
+        emblem.transform.localPosition = new Vector3(0f, 0f, 0.0135f);
+        emblem.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        var text = emblem.GetComponent<TextMeshPro>();
+        text.rectTransform.sizeDelta = new Vector2(worldSize.x * 0.9f, worldSize.y * 0.6f);
+        text.alignment = TextAlignmentOptions.Center;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 0.05f;
+        text.fontSizeMax = 0.6f;
+        text.color = new Color(0.55f, 0.82f, 0.84f);
+        if (Font != null)
+            text.font = Font;
+        text.text = "<b>НЕЙРОАНАТОМИЯ</b>\n<size=60%>лаборатория VR</size>";
     }
 }
