@@ -176,40 +176,62 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
 
     void BuildHub()
     {
+        // The way into the laboratory is a lit doorway in the front wall: walk through it.
         var portalRoot = new GameObject("LabPortal");
-        portalRoot.transform.position = new Vector3(-1.65f, 0f, -2.75f);
+        portalRoot.transform.position = new Vector3(-1.65f, 0f, -2.13f);
 
-        var pad = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        pad.name = "PortalPad";
-        Destroy(pad.GetComponent<Collider>());
-        pad.transform.SetParent(portalRoot.transform, false);
-        pad.transform.localPosition = new Vector3(0f, 0.01f, 0f);
-        pad.transform.localScale = new Vector3(0.9f, 0.01f, 0.9f);
-        pad.GetComponent<MeshRenderer>().sharedMaterial = _accent;
+        const float width = 1.0f;
+        const float height = 2.15f;
+        var frame = BrainLabLook.Lit(BrainLabLook.Teal, 0.55f, 0.1f);
+        AddRounded(portalRoot.transform, "PortalFrameLeft", new Vector3(-width * 0.5f - 0.05f, height * 0.5f, 0f), new Vector3(0.1f, height + 0.1f, 0.16f), frame);
+        AddRounded(portalRoot.transform, "PortalFrameRight", new Vector3(width * 0.5f + 0.05f, height * 0.5f, 0f), new Vector3(0.1f, height + 0.1f, 0.16f), frame);
+        AddRounded(portalRoot.transform, "PortalFrameTop", new Vector3(0f, height + 0.05f, 0f), new Vector3(width + 0.2f, 0.1f, 0.16f), frame);
 
-        // Unity Sphere primitive with a trigger SphereCollider: walking into it opens the laboratory.
-        var orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        orb.name = "PortalSphere";
-        orb.transform.SetParent(portalRoot.transform, false);
-        orb.transform.localPosition = new Vector3(0f, 1.35f, 0f);
-        orb.transform.localScale = Vector3.one * 0.55f;
-        orb.GetComponent<MeshRenderer>().sharedMaterial = BrainLabLook.Emissive(BrainLabLook.TealLight, BrainLabLook.TealLight * 0.45f);
-        orb.AddComponent<BrainLabFloat>().Configure(0.06f, 0.6f, 25f);
-        var zone = orb.AddComponent<BrainLabTriggerZone>();
-        ((SphereCollider)orb.GetComponent<Collider>()).radius = 1.1f;
-        zone.Entered += () => StartCoroutine(PortalRoutine(orb.transform.position));
+        // Glowing doorway: brighter at the floor, fading towards the top.
+        var glow = new Texture2D(4, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "PortalGlow" };
+        for (var y = 0; y < 64; y++)
+        for (var x = 0; x < 4; x++)
+        {
+            var t = y / 63f;
+            glow.SetPixel(x, y, Color.Lerp(new Color(0.75f, 0.97f, 0.98f), new Color(0.2f, 0.62f, 0.66f), t));
+        }
+        glow.Apply();
+        var panel = GameObject.CreatePrimitive(PrimitiveType.Quad);
+        panel.name = "PortalDoorway";
+        Destroy(panel.GetComponent<Collider>());
+        panel.transform.SetParent(portalRoot.transform, false);
+        panel.transform.localPosition = new Vector3(0f, height * 0.5f, 0.02f);
+        panel.transform.localScale = new Vector3(width, height, 1f);
+        panel.GetComponent<MeshRenderer>().sharedMaterial = BrainLabLook.Emissive(Color.white, new Color(0.55f, 0.6f, 0.6f), glow);
+
+        // Trigger Collider in front of the doorway: stepping in opens the laboratory.
+        var trigger = new GameObject("PortalTrigger");
+        trigger.transform.SetParent(portalRoot.transform, false);
+        trigger.transform.localPosition = new Vector3(0f, 1.1f, -0.45f);
+        var box = trigger.AddComponent<BoxCollider>();
+        box.size = new Vector3(width, 2.2f, 0.9f);
+        var zone = trigger.AddComponent<BrainLabTriggerZone>();
+        zone.Entered += () => StartCoroutine(PortalRoutine(panel.transform.position));
 
         var light = new GameObject("PortalLight").AddComponent<Light>();
         light.transform.SetParent(portalRoot.transform, false);
-        light.transform.localPosition = new Vector3(0f, 1.35f, 0f);
+        light.transform.localPosition = new Vector3(0f, 1.2f, -0.5f);
         light.type = LightType.Point;
         light.color = BrainLabLook.TealLight;
-        light.intensity = 1.6f;
-        light.range = 3.2f;
+        light.intensity = 1.2f;
+        light.range = 2.6f;
         light.shadows = LightShadows.None;
 
-        CreateOrbit(portalRoot.transform, new Vector3(0f, 1.35f, 0f), 0.48f, 5, 0.035f, 50f);
-        CreateSignText(portalRoot.transform, new Vector3(0f, 2.15f, 0f), "ПОРТАЛ В ЛАБОРАТОРИЮ\nподойдите к сфере");
+        CreateSignText(portalRoot.transform, new Vector3(0f, height + 0.32f, -0.1f), "ВХОД В ЛАБОРАТОРИЮ\nпройдите в проём");
+    }
+
+    static void AddRounded(Transform parent, string name, Vector3 localPosition, Vector3 size, Material material)
+    {
+        var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPosition;
+        go.GetComponent<MeshFilter>().sharedMesh = BrainLabLook.RoundedBox(size, 0.02f);
+        go.GetComponent<MeshRenderer>().sharedMaterial = material;
     }
 
     IEnumerator PortalRoutine(Vector3 position)
@@ -324,30 +346,6 @@ public sealed class BrainLabAtmosphere : MonoBehaviour
     }
 
     // ---------- shared builders ----------
-
-    void CreateOrbit(Transform parent, Vector3 center, float radius, int count, float size, float speed)
-    {
-        var pivot = new GameObject("NeuronOrbit").transform;
-        pivot.SetParent(parent, true);
-        pivot.position = center;
-        pivot.gameObject.AddComponent<BrainLabFloat>().Configure(0f, 0f, speed);
-
-        var materials = new[] { _accent, _accentSoft };
-        for (var i = 0; i < count; i++)
-        {
-            var angle = i * Mathf.PI * 2f / count;
-            var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            sphere.name = "Neuron";
-            Destroy(sphere.GetComponent<Collider>());
-            sphere.transform.SetParent(pivot, false);
-            sphere.transform.localPosition = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle * 2f) * radius * 0.35f, Mathf.Sin(angle) * radius);
-            sphere.transform.localScale = Vector3.one * size * (i % 2 == 0 ? 1f : 0.7f);
-            var renderer = sphere.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = materials[i % materials.Length];
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            sphere.AddComponent<BrainLabFloat>().Configure(0.02f, 0.8f + i * 0.13f, 0f);
-        }
-    }
 
     static void CreateSignText(Transform parent, Vector3 localPosition, string value)
     {

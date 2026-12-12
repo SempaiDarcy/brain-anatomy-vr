@@ -49,7 +49,7 @@ public static class BrainLabSceneFlow
             if (room != null)
             {
                 foreach (Transform child in room.transform)
-                    if (!child.name.StartsWith("StartRoom") && child.name != "EntranceRoomCeiling" && child.name != "Lab Light Learner")
+                    if (!child.name.StartsWith("StartRoom") && child.name != "EntranceRoomCeiling" && child.name != "Lab Light Learner" && child.name != "HubFrontWall")
                         Object.Destroy(child.gameObject);
                 ClosePassage(room.transform, "HubFrontWall", "StartRoomBackWall", 1.6f);
             }
@@ -108,8 +108,11 @@ public static class BrainLabSceneFlow
         vignette.locomotionVignetteProviders.Add(new LocomotionVignetteProvider { enabled = true, locomotionProvider = move });
     }
 
-    static void ClosePassage(Transform room, string wallName, string materialSource, float width)
+    /// <summary>Wall that closes the passage between the hub room and the corridor (baked into both scenes).</summary>
+    public static void ClosePassage(Transform room, string wallName, string materialSource, float width)
     {
+        if (room.Find(wallName) != null)
+            return;
         var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         wall.name = wallName;
         wall.transform.SetParent(room, false);

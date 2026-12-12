@@ -54,8 +54,9 @@ public class BrainLabPlayModeTests
 
         Assert.IsNotNull(Object.FindAnyObjectByType<BrainLabStartMenu>(), "Start menu");
         Assert.IsNotNull(GameObject.Find("BestTimeBoard"), "Best time and achievements board");
-        Assert.IsNotNull(GameObject.Find("PortalSphere"), "Portal sphere");
-        Assert.IsTrue(GameObject.Find("PortalSphere").GetComponent<Collider>().isTrigger, "Portal must be a trigger");
+        Assert.IsNotNull(GameObject.Find("PortalTrigger"), "Portal doorway");
+        Assert.IsTrue(GameObject.Find("PortalTrigger").GetComponent<Collider>().isTrigger, "Portal must be a trigger");
+        Assert.IsNull(GameObject.Find("PortalSphere"), "No sphere in the hub any more");
         Assert.AreEqual(0, Object.FindObjectsByType<BrainStructurePart>().Length, "No brain in the hub");
 
         var music = Object.FindObjectsByType<AudioSource>().FirstOrDefault(source => source.loop && source.spatialBlend == 0f);
@@ -71,7 +72,7 @@ public class BrainLabPlayModeTests
 
         var meshes = Object.FindObjectsByType<MeshFilter>().Select(filter => filter.sharedMesh != null ? filter.sharedMesh.name : string.Empty).ToList();
         Assert.IsTrue(meshes.Any(name => name.StartsWith("Cube")), "Cube");
-        Assert.IsTrue(meshes.Any(name => name.StartsWith("Sphere")), "Sphere");
+        Assert.IsTrue(meshes.Any(name => name.StartsWith("Sphere")), "Sphere (door handle knobs)");
         Assert.IsNotNull(GameObject.Find("Plane"), "Plane");
 
         var lights = Object.FindObjectsByType<Light>();
@@ -216,6 +217,8 @@ public class BrainLabPlayModeTests
         Assert.IsNotNull(door);
         Assert.IsNotNull(button);
 
+        Assert.IsNotNull(button.GetComponent<BoxCollider>(), "Handle collider");
+        Assert.IsNull(button.GetComponent<MeshRenderer>(), "The old sphere is gone");
         var interactable = button.GetComponent<XRSimpleInteractable>();
         bot.manager.SelectEnterUnconditionally((IXRSelectInteractor)bot.interactor, (IXRSelectInteractable)interactable);
         yield return null;

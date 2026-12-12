@@ -1090,7 +1090,7 @@ public static class BrainLabSceneSetup
         RenderSettings.fog = false;
 
         var skybox = AssetDatabase.LoadAssetAtPath<Material>(
-            "Assets/VRTemplateAssets/Materials/Skybox/Hub Skybox Blue 2.mat");
+            "Assets/Project/Materials/Skybox/Hub Skybox Blue 2.mat");
         if (skybox != null)
             RenderSettings.skybox = skybox;
     }

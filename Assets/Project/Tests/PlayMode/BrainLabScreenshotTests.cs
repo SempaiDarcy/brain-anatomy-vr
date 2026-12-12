@@ -21,7 +21,7 @@ public class BrainLabScreenshotTests
         SceneManager.LoadScene("BrainLab_Hub");
         yield return Settle(20);
         yield return Shot("hub_start", new Vector3(0f, 1.6f, -6.3f), new Vector3(0f, 1.4f, -2f));
-        yield return Shot("hub_portal", new Vector3(0.6f, 1.6f, -5.2f), new Vector3(-1.65f, 1.2f, -2.75f));
+        yield return Shot("hub_portal", new Vector3(-1.0f, 1.6f, -4.9f), new Vector3(-1.65f, 1.3f, -2.13f));
         yield return Shot("hub_left_wall", new Vector3(0.8f, 1.6f, -4.4f), new Vector3(-2.5f, 1.5f, -5.2f));
         yield return Shot("hub_back", new Vector3(0f, 1.6f, -3.2f), new Vector3(0f, 1.2f, -7f));
         yield return Shot("hub_menu_from_behind", new Vector3(0.3f, 1.6f, -2.6f), new Vector3(0f, 1.5f, -4.15f));
@@ -34,11 +34,14 @@ public class BrainLabScreenshotTests
         yield return Settle(20);
         yield return Shot("lab_corridor", new Vector3(0f, 1.6f, -1.6f), new Vector3(0f, 1.5f, 5.4f));
 
+        yield return Shot("lab_door_handle", new Vector3(0.35f, 1.35f, 4.55f), new Vector3(0.67f, 1.02f, 5.33f));
+
         var door = Object.FindAnyObjectByType<BrainLabDoor>();
         if (door != null)
             door.SetOpen(true);
         yield return new WaitForSeconds(7.5f);
 
+        yield return Shot("lab_door_open", new Vector3(0.4f, 1.6f, 3.4f), new Vector3(-0.3f, 1.3f, 6.6f));
         yield return Shot("lab_hall_entrance", new Vector3(0f, 1.6f, 5.9f), new Vector3(0f, 1.2f, 10.5f));
         yield return Shot("lab_back_wall", new Vector3(0f, 1.6f, 7.9f), new Vector3(0f, 1.6f, 11f));
         yield return Shot("lab_brain", new Vector3(0.45f, 1.45f, 6.85f), new Vector3(0f, 1.12f, 7.55f));

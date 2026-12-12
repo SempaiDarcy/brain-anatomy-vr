@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\unity-batch.ps1 -Mode screens    # screenshots of both scenes -> Logs\screens\*.png
 #   powershell -ExecutionPolicy Bypass -File tools\unity-batch.ps1 -Mode build      # Windows build   -> Builds\Windows\BrainAnatomyVR.exe
 param(
-    [ValidateSet('import', 'editmode', 'playmode', 'screens', 'build')]
+    [ValidateSet('import', 'editmode', 'playmode', 'screens', 'build', 'tidy')]
     [string]$Mode = 'import',
     [string]$UnityVersion = '6000.6.6f1'
 )
@@ -27,6 +27,7 @@ switch ($Mode) {
     'playmode' { $arguments += @('-runTests', '-testPlatform', 'PlayMode', '-testResults', (Join-Path $project 'Logs\playmode-results.xml')) }
     'screens'  { $arguments += @('-runTests', '-testPlatform', 'PlayMode', '-testCategory', 'Screenshots', '-testResults', (Join-Path $project 'Logs\screens-results.xml')) }
     'build'    { $arguments += @('-quit', '-executeMethod', 'BrainLabBuild.BuildWindows') }
+    'tidy'     { $arguments += @('-quit', '-executeMethod', 'BrainLabProjectTidy.Run') }
 }
 
 Write-Host "Unity $Mode started, log: $log"

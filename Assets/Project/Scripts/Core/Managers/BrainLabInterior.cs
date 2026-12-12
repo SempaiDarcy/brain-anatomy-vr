@@ -147,7 +147,7 @@ public sealed class BrainLabInterior : MonoBehaviour
             BrainLabLook.AxialMri, "МРТ, аксиальный срез", "Т1-взвешенное изображение");
         EegMonitor(new Vector3(2.53f, 1.72f, -5.6f), Facing.West, new Vector2(1.0f, 0.6f));
         Clock(new Vector3(0f, 2.45f, -6.93f), Facing.North);
-        Sign(new Vector3(0f, 2.62f, -2.07f), Facing.South, new Vector2(3.0f, 0.34f), "ЛАБОРАТОРИЯ НЕЙРОАНАТОМИИ");
+        Sign(new Vector3(0.35f, 2.62f, -2.07f), Facing.South, new Vector2(2.8f, 0.34f), "ЛАБОРАТОРИЯ НЕЙРОАНАТОМИИ");
     }
 
     void FurnishLab(Transform room)
@@ -158,6 +158,8 @@ public sealed class BrainLabInterior : MonoBehaviour
             new Vector3(-1.3f, 0f, 6.6f), new Vector3(1.3f, 0f, 6.6f), new Vector3(-1.3f, 0f, 8.3f),
             new Vector3(1.3f, 0f, 8.3f), new Vector3(-1.3f, 0f, 10.0f), new Vector3(1.3f, 0f, 10.0f)
         });
+
+        DoorHandle();
 
         // A lintel over the hall doorway, so the opening is door-height instead of reaching the ceiling.
         var doorWall = room != null ? room.Find("BrainHallDoorLeft") : null;
@@ -211,6 +213,75 @@ public sealed class BrainLabInterior : MonoBehaviour
             var top = room.Find("PedestalTop");
             if (top != null && top.TryGetComponent<Renderer>(out var topRenderer))
                 topRenderer.sharedMaterial = BrainLabLook.Lit(BrainLabLook.Furniture, 0.8f);
+        }
+    }
+
+    /// <summary>
+    /// Turns the old sphere button into a lever handle on both faces of the hall door.
+    /// The handle swings with the door; pressing it (ray + grab) opens or closes the door.
+    /// </summary>
+    static void DoorHandle()
+    {
+        var door = FindAnyObjectByType<BrainLabDoor>();
+        var button = FindAnyObjectByType<BrainLabDoorButton>();
+        if (door == null || door.Leaf == null || button == null)
+            return;
+
+        var handle = button.transform;
+        if (handle.TryGetComponent<MeshRenderer>(out var oldRenderer))
+            Destroy(oldRenderer);
+        if (handle.TryGetComponent<MeshFilter>(out var oldFilter))
+            Destroy(oldFilter);
+        foreach (var oldCollider in handle.GetComponents<Collider>())
+            DestroyImmediate(oldCollider);
+
+        // On the free edge of the leaf (the hinge is the door transform itself), at hand height.
+        handle.SetParent(door.transform, false);
+        handle.localScale = Vector3.one;
+        handle.localRotation = Quaternion.identity;
+        var leafWidth = door.Leaf.localScale.x;
+        var leafThickness = door.Leaf.localScale.z;
+        handle.localPosition = new Vector3(door.Leaf.localPosition.x + leafWidth * 0.5f - 0.13f, 1.02f, door.Leaf.localPosition.z);
+
+        var steel = BrainLabLook.Lit(new Color(0.78f, 0.8f, 0.82f), 0.85f, 0.9f);
+        var levers = new Transform[2];
+        for (var side = 0; side < 2; side++)
+        {
+            var sign = side == 0 ? -1f : 1f;
+            var face = sign * (leafThickness * 0.5f);
+            Local(handle, "HandlePlate", new Vector3(0f, -0.02f, face + sign * 0.006f), new Vector3(0.055f, 0.2f, 0.012f), steel, 0.006f, false);
+
+            // The lever turns about the rosette; its free end points towards the hinge.
+            var pivot = new GameObject("LeverPivot").transform;
+            pivot.SetParent(handle, false);
+            pivot.localPosition = new Vector3(0f, 0.03f, face + sign * 0.05f);
+            levers[side] = pivot;
+            Cylinder(pivot, "HandleNeck", new Vector3(0f, 0f, -sign * 0.022f), 0.012f, 0.05f, steel, new Vector3(90f, 0f, 0f));
+            Local(pivot, "HandleLever", new Vector3(-0.065f, 0f, 0f), new Vector3(0.14f, 0.024f, 0.024f), steel, 0.01f, false);
+
+            // Unity Sphere primitive: the rounded end of the lever.
+            var knob = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            knob.name = "HandleKnob";
+            Destroy(knob.GetComponent<Collider>());
+            knob.transform.SetParent(pivot, false);
+            knob.transform.localPosition = new Vector3(-0.135f, 0f, 0f);
+            knob.transform.localScale = Vector3.one * 0.034f;
+            knob.GetComponent<MeshRenderer>().sharedMaterial = steel;
+        }
+        button.SetLevers(levers);
+
+        // One generous box around both levers, so the ray finds the handle easily.
+        var box = handle.gameObject.AddComponent<BoxCollider>();
+        box.center = new Vector3(-0.06f, 0.01f, 0f);
+        box.size = new Vector3(0.22f, 0.2f, leafThickness + 0.16f);
+        var interactable = button.Interactable;
+        if (interactable != null)
+        {
+            // Re-register with the interaction manager so it knows the new collider.
+            interactable.enabled = false;
+            interactable.colliders.Clear();
+            interactable.colliders.Add(box);
+            interactable.enabled = true;
         }
     }
 

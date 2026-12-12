@@ -1,19 +1,27 @@
 using UnityEngine;
 
-/// <summary>Slides the laboratory door left and right when activated by its button.</summary>
+/// <summary>
+/// The hall door. It swings into the hall on its hinge (this transform sits on the hinge edge)
+/// when its handle is pressed; with a non-zero slideOffset it slides instead (the old sliding door).
+/// </summary>
 public sealed class BrainLabDoor : MonoBehaviour
 {
     [SerializeField] Transform doorLeaf;
-    [SerializeField] Vector3 openOffset = new(-1.75f, 0f, 0f);
+    [SerializeField] Vector3 slideOffset = Vector3.zero;
+    [SerializeField] float swingAngle = -100f;
     [SerializeField] float openDuration = 1.2f;
 
     Vector3 _closedLocalPosition;
+    Quaternion _closedRotation;
     bool _isOpen;
+
+    public Transform Leaf => doorLeaf;
 
     void Awake()
     {
         if (doorLeaf != null)
             _closedLocalPosition = doorLeaf.localPosition;
+        _closedRotation = transform.localRotation;
     }
 
     public event System.Action<bool> Toggled;
@@ -30,19 +38,28 @@ public sealed class BrainLabDoor : MonoBehaviour
             BrainLabAudio.PlayAt(BrainLabSound.Door, doorLeaf.position);
         Toggled?.Invoke(open);
         if (doorLeaf != null)
-            StartCoroutine(AnimateDoor(open ? _closedLocalPosition + openOffset : _closedLocalPosition));
+            StartCoroutine(AnimateDoor(open));
     }
 
-    System.Collections.IEnumerator AnimateDoor(Vector3 target)
+    System.Collections.IEnumerator AnimateDoor(bool open)
     {
-        var start = doorLeaf.localPosition;
+        var startPosition = doorLeaf.localPosition;
+        var targetPosition = open ? _closedLocalPosition + slideOffset : _closedLocalPosition;
+        var startRotation = transform.localRotation;
+        var targetRotation = open && slideOffset == Vector3.zero ? _closedRotation * Quaternion.Euler(0f, swingAngle, 0f) : _closedRotation;
+
+        // A short pause while the handle is pressed down, then an eased swing.
+        yield return new WaitForSeconds(0.2f);
         var elapsed = 0f;
         while (elapsed < openDuration)
         {
             elapsed += Time.deltaTime;
-            doorLeaf.localPosition = Vector3.Lerp(start, target, Mathf.Clamp01(elapsed / openDuration));
+            var t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / openDuration));
+            doorLeaf.localPosition = Vector3.Lerp(startPosition, targetPosition, t);
+            transform.localRotation = Quaternion.Slerp(startRotation, targetRotation, t);
             yield return null;
         }
-        doorLeaf.localPosition = target;
+        doorLeaf.localPosition = targetPosition;
+        transform.localRotation = targetRotation;
     }
 }
