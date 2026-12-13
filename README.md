@@ -30,10 +30,7 @@
 
 1. Установите **Unity Hub**, войдите в аккаунт Unity и активируйте бесплатную лицензию Personal.
 2. В Hub: **Installs → Install Editor → Archive** и установите **6000.6.6f1**. Модули не нужны (Windows Build Support входит в редактор). Тот же редактор можно поставить из командной строки: `unity install 6000.6.6f1 --changeset d20c9ac777da`.
-3. Склонируйте репозиторий и добавьте папку в Hub (**Add → Add project from disk**):
-   ```powershell
-   git clone https://github.com/SempaiDarcy/brain-anatomy-vr.git
-   ```
+3. Распакуйте архив проекта и добавьте папку в Hub (**Add → Add project from disk**). Нужна папка, в которой лежат `Assets`, `Packages` и `ProjectSettings`.
 4. Откройте проект редактором 6000.6.6f1. Первый импорт занимает от 5 до 15 минут.
 5. Откройте сцену `Assets/Project/Scenes/BrainLab_Hub.unity` и нажмите **Play**.
 
@@ -135,7 +132,7 @@ Assets/Project/
   Models/        blender-brain-opt.fbx (модель мозга)
   Data/          BrainStructureNameDatabase.asset (русские названия)
   Tests/         EditMode и PlayMode тесты
-docs/            требования, замеры производительности, отчёт
+docs/            требования, замеры производительности
 tools/           запуск Unity в batch-режиме, генерация звуков, имена из FBX
 ```
 
