@@ -16,6 +16,24 @@ public class BrainModelManager : MonoBehaviour
     public BrainStructureNameDatabase NameDatabase => nameDatabase;
     public BrainStructureLabelDisplay LabelDisplay => labelDisplay;
     public IReadOnlyList<BrainStructurePart> Parts => _parts;
+    public BrainStructurePart HighlightedPart => _highlightedPart;
+
+    /// <summary>Raised by "Вернуть все части".</summary>
+    public event System.Action PartsReturned;
+
+    /// <summary>Someone is pointing at a part, holding one, or a part is on its way back.</summary>
+    public bool IsBusy
+    {
+        get
+        {
+            if (_highlightedPart != null)
+                return true;
+            foreach (var part in _parts)
+                if (part != null && part.IsAway)
+                    return true;
+            return false;
+        }
+    }
 
     public void AssignLabReferences(Material highlight, BrainStructureNameDatabase database, BrainStructureLabelDisplay label)
     {
@@ -70,12 +88,41 @@ public class BrainModelManager : MonoBehaviour
             PartChosen?.Invoke(part);
     }
 
+    /// <summary>The info card beside the brain (or beside the part, while it is held).</summary>
     public void ShowLabelFor(BrainStructurePart part)
     {
         if (labelDisplay == null || part == null)
             return;
 
-        labelDisplay.Show(GetDisplayName(part.TechnicalName), part.LabelAnchor);
+        var renderer = part.GetComponent<Renderer>();
+        if (renderer == null)
+            return;
+        labelDisplay.ShowStructure(part.TechnicalName, GetDisplayName(part.TechnicalName), renderer, ModelBounds(), part.IsAway);
+    }
+
+    /// <summary>Bounds of the assembled brain (parts that are out of it do not count).</summary>
+    public Bounds ModelBounds()
+    {
+        var found = false;
+        var bounds = default(Bounds);
+        foreach (var part in _parts)
+        {
+            if (part == null || part.IsAway)
+                continue;
+            var renderer = part.GetComponent<Renderer>();
+            if (renderer == null || !renderer.enabled)
+                continue; // hidden for a question about a deeper structure
+            if (!found)
+            {
+                bounds = renderer.bounds;
+                found = true;
+            }
+            else
+            {
+                bounds.Encapsulate(renderer.bounds);
+            }
+        }
+        return found ? bounds : new Bounds(transform.position, Vector3.one * 0.3f);
     }
 
     public void HideLabel()
@@ -96,5 +143,7 @@ public class BrainModelManager : MonoBehaviour
             part.StopReturnAnimation();
             part.StartReturnAnimation();
         }
+
+        PartsReturned?.Invoke();
     }
 }

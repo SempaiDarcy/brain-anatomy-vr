@@ -29,6 +29,13 @@ public class BrainLabReturnAllButton : MonoBehaviour
 
     void OnReturnAllClicked()
     {
-        brainManager?.PutBackAllParts();
+        if (brainManager == null)
+            return;
+        var anyAway = false;
+        foreach (var part in brainManager.Parts)
+            anyAway |= part != null && part.IsAway;
+        brainManager.PutBackAllParts();
+        if (anyAway)
+            BrainLabAchievements.Unlock(BrainLabAchievements.Id.Tidy);
     }
 }

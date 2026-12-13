@@ -29,6 +29,9 @@ public class BrainStructurePart : MonoBehaviour
     public string TechnicalName => gameObject.name;
     public Transform LabelAnchor => transform;
 
+    /// <summary>Taken out of the brain, or still flying back to its place.</summary>
+    public bool IsAway => _isDetached || _inReturnAnimation;
+
     public void Initialize(BrainModelManager manager)
     {
         _manager = manager;
@@ -69,6 +72,8 @@ public class BrainStructurePart : MonoBehaviour
 
     void OnHoverEntered(HoverEnterEventArgs args)
     {
+        if (!_grabInteractable.isSelected)
+            BrainLabAudio.PlayAt(BrainLabSound.Hover, transform.position, 0.5f);
         _manager?.SetHighlightedPart(this);
         _manager?.ShowLabelFor(this);
     }
@@ -86,6 +91,8 @@ public class BrainStructurePart : MonoBehaviour
     {
         StopReturnAnimation();
         DetachForGrab();
+        BrainLabAudio.PlayAt(BrainLabSound.Grab, transform.position);
+        BrainLabProgress.MarkStudied(TechnicalName);
         _manager?.SetHighlightedPart(this);
         _manager?.ShowLabelFor(this);
         _manager?.NotifyPartChosen(this);
@@ -93,6 +100,7 @@ public class BrainStructurePart : MonoBehaviour
 
     void OnSelectExited(SelectExitEventArgs args)
     {
+        BrainLabAudio.PlayAt(BrainLabSound.Release, transform.position, 0.6f);
         if (ShouldAutoReturn())
             StartReturnAnimation();
         else
@@ -117,10 +125,26 @@ public class BrainStructurePart : MonoBehaviour
         _isDetached = true;
     }
 
+    /// <summary>The structure glows softly in its own colour scheme, keeping its shape and shading.</summary>
     public void ApplyHighlight()
     {
-        if (_manager?.HighlightMaterial != null)
-            _meshRenderer.material = _manager.HighlightMaterial;
+        var glow = BrainLabBrainColors.HighlightOf(_originalMaterial);
+        if (glow == null && _manager != null)
+            glow = _manager.HighlightMaterial;
+        if (glow != null)
+            _meshRenderer.sharedMaterial = glow;
+    }
+
+    /// <summary>New resting material (colour scheme switch); shown at once, or in its highlighted form.</summary>
+    public void SetBaseMaterial(Material material, bool highlighted)
+    {
+        if (material == null)
+            return;
+        _originalMaterial = material;
+        if (highlighted)
+            ApplyHighlight();
+        else
+            _meshRenderer.sharedMaterial = material;
     }
 
     public void RestoreOriginalMaterial()
@@ -164,7 +188,7 @@ public class BrainStructurePart : MonoBehaviour
             yield break;
 
         var homeWorldPos = _originalParent.TransformPoint(_originalLocalPosition);
-        if (Vector3.Distance(transform.position, homeWorldPos) < 0.001f)
+        if (!_isDetached || Vector3.Distance(transform.position, homeWorldPos) < 0.001f)
         {
             QuickReset();
             yield break;
@@ -174,8 +198,10 @@ public class BrainStructurePart : MonoBehaviour
 
         var startPos = transform.position;
         var startRot = transform.rotation;
+        // Detached, so localScale is the world scale; aim for the size the part has inside the (scaled) brain.
         var startScale = transform.localScale;
         var targetWorldRot = _originalParent.rotation * _originalLocalRotation;
+        var targetWorldScale = Vector3.Scale(_originalParent.lossyScale, _originalLocalScale);
 
         var elapsed = 0f;
         while (elapsed < ReturnAnimationDuration)
@@ -185,7 +211,7 @@ public class BrainStructurePart : MonoBehaviour
 
             transform.position = Vector3.Lerp(startPos, homeWorldPos, t);
             transform.rotation = Quaternion.Slerp(startRot, targetWorldRot, t);
-            transform.localScale = Vector3.Lerp(startScale, _originalLocalScale, t);
+            transform.localScale = Vector3.Lerp(startScale, targetWorldScale, t);
             yield return null;
         }
 

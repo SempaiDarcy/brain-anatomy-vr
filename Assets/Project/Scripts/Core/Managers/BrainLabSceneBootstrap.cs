@@ -20,9 +20,34 @@ public class BrainLabSceneBootstrap : MonoBehaviour
         {
             foreach (var part in existing)
                 brainManager.RegisterPart(part);
+            UpdateStructureTotal();
+            SetUpExhibit();
             return;
         }
 
         BrainLabPartConfigurator.ConfigureStructureParts(mainBrainRoot, brainManager);
+        UpdateStructureTotal();
+        SetUpExhibit();
+    }
+
+    // Still, larger training brain; a separate turning showcase copy; solid-looking structures;
+    // colour scheme and its button.
+    void SetUpExhibit()
+    {
+        BrainLabExhibit.EnlargeTrainingBrain(mainBrainRoot);
+        BrainLabExhibit.CreateShowcase(mainBrainRoot);
+        BrainLabSolidParts.MakeSolid(mainBrainRoot);
+        BrainLabSolidParts.MakeSolid(BrainLabExhibit.ShowcaseModel);
+        BrainLabBrainColors.ApplyTo(brainManager);
+        BrainLabStand.AddColorButton(brainManager);
+    }
+
+    void UpdateStructureTotal()
+    {
+        var names = new System.Collections.Generic.List<string>();
+        foreach (var part in brainManager.Parts)
+            if (part != null)
+                names.Add(part.TechnicalName);
+        BrainLabProgress.SetTotalStructures(BrainLabProgress.CountStructures(names));
     }
 }

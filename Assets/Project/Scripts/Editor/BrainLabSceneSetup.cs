@@ -17,12 +17,12 @@ public static class BrainLabSceneSetup
     // Rebuilds BrainLab_Test from the imported FBX and keeps each mesh material.
     const string ScenePath = "Assets/Project/Scenes/BrainLab_Test.unity";
     const string SetupPromptKey = "BrainAnatomy.BrainLabSetupPromptShown";
-    const string RepairKey = "BrainAnatomy.BrainLabSourceMaterialRepair.v3";
+    const string RepairKey = "BrainAnatomy.BrainLabSourceMaterialRepair.v6";
     const string ReportPath = "Logs/BrainLabSetupReport.txt";
 
-    // Learner stands here and looks toward +Z. The brain sits within arm's reach.
-    const float LearnerZ = -1.15f;
-    static readonly Vector3 BrainCenter = new(0f, 1.12f, -0.42f);
+    // The learner starts in the entrance room and walks down the corridor to the brain hall.
+    const float LearnerZ = -5.45f;
+    static readonly Vector3 BrainCenter = new(0f, 1.12f, 7.55f);
 
     const string BrainModelPath = "Assets/Project/Models/blender-brain-opt.fbx";
     const string DatabasePath = "Assets/Project/Data/BrainStructureNameDatabase.asset";
@@ -152,6 +152,10 @@ public static class BrainLabSceneSetup
 
         ConfigureEnvironment(bounds);
         ConfigureLighting();
+        EnsureDoorControl();
+        EnsureStartMenu(labRoot.transform);
+        EnsureChallengeMenu(labRoot.transform, taskPanel.GetComponent<BrainLabFindTask>());
+        BrainLabHallLayout.ApplyToOpenScene();
 
         EditorUtility.SetDirty(manager);
         EditorSceneManager.MarkSceneDirty(scene);
@@ -428,7 +432,8 @@ public static class BrainLabSceneSetup
 
     static Bounds? PlaceMainBrain(Transform mainBrain)
     {
-        mainBrain.localRotation = Quaternion.identity;
+        // The imported model faces -Z. Rotate it toward the learner, who approaches along +Z.
+        mainBrain.localRotation = Quaternion.Euler(0f, 180f, 0f);
         mainBrain.localScale = Vector3.one;
         mainBrain.position = BrainCenter;
 
@@ -505,7 +510,8 @@ public static class BrainLabSceneSetup
         if (toViewer.sqrMagnitude < 0.0001f)
             toViewer = Vector3.back;
 
-        ui.rotation = Quaternion.LookRotation(toViewer.normalized, Vector3.up);
+        // World-space UI is readable from its -Z face, so aim that side at the learner.
+        ui.rotation = Quaternion.LookRotation(-toViewer.normalized, Vector3.up);
     }
 
     static bool TryGetRendererBounds(Transform root, out Bounds bounds)
@@ -789,10 +795,10 @@ public static class BrainLabSceneSetup
     static void ConfigureEnvironment(Bounds? brainBounds)
     {
         const float width = 5.2f;
-        const float depth = 5.4f;
+        const float depth = 19f;
         const float height = 3.05f;
         const float thick = 0.12f;
-        var center = new Vector3(0f, 0f, 0.35f);
+        var center = new Vector3(0f, 0f, 2f);
 
         var floor = GetOrCreateLabMaterial("LabFloor", new Color(0.84f, 0.86f, 0.88f), 0.18f);
         var wall = GetOrCreateLabMaterial("LabWall", new Color(0.94f, 0.95f, 0.96f), 0.08f);
@@ -822,15 +828,23 @@ public static class BrainLabSceneSetup
         for (var i = room.transform.childCount - 1; i >= 0; i--)
             Object.DestroyImmediate(room.transform.GetChild(i).gameObject);
 
-        float hx = width * 0.5f;
-        float hz = depth * 0.5f;
-        CreateBox(room.transform, "WallNorth", new Vector3(center.x, height * 0.5f, center.z + hz), new Vector3(width, height, thick), wall);
-        CreateBox(room.transform, "WallSouth", new Vector3(center.x, height * 0.5f, center.z - hz), new Vector3(width, height, thick), wall);
-        CreateBox(room.transform, "WallEast", new Vector3(center.x + hx, height * 0.5f, center.z), new Vector3(thick, height, depth), wall);
-        CreateBox(room.transform, "WallWest", new Vector3(center.x - hx, height * 0.5f, center.z), new Vector3(thick, height, depth), wall);
-        CreateBox(room.transform, "Ceiling", new Vector3(center.x, height, center.z), new Vector3(width, thick, depth), ceiling);
-        CreateBox(room.transform, "AccentNorth", new Vector3(center.x, 1.2f, center.z + hz - thick * 0.5f - 0.012f), new Vector3(width - 0.5f, 0.07f, 0.02f), accent);
-        CreateBox(room.transform, "WindowPanel", new Vector3(center.x, 1.85f, center.z + hz - thick * 0.5f - 0.02f), new Vector3(1.6f, 0.7f, 0.015f), accent);
+        CreateBox(room.transform, "StartRoomBackWall", new Vector3(0f, height * 0.5f, -7f), new Vector3(width, height, thick), wall);
+        CreateBox(room.transform, "StartRoomFrontLeft", new Vector3(-1.7f, height * 0.5f, -2f), new Vector3(1.8f, height, thick), wall);
+        CreateBox(room.transform, "StartRoomFrontRight", new Vector3(1.7f, height * 0.5f, -2f), new Vector3(1.8f, height, thick), wall);
+        CreateBox(room.transform, "StartRoomLeftWall", new Vector3(-2.6f, height * 0.5f, -4.5f), new Vector3(thick, height, 5f), wall);
+        CreateBox(room.transform, "StartRoomRightWall", new Vector3(2.6f, height * 0.5f, -4.5f), new Vector3(thick, height, 5f), wall);
+        CreateBox(room.transform, "CorridorLeftWall", new Vector3(-1.05f, height * 0.5f, 1.7f), new Vector3(thick, height, 7.4f), wall);
+        CreateBox(room.transform, "CorridorRightWall", new Vector3(1.05f, height * 0.5f, 1.7f), new Vector3(thick, height, 7.4f), wall);
+        CreateBox(room.transform, "BrainHallLeftWall", new Vector3(-2.6f, height * 0.5f, 8.2f), new Vector3(thick, height, 5.6f), wall);
+        CreateBox(room.transform, "BrainHallRightWall", new Vector3(2.6f, height * 0.5f, 8.2f), new Vector3(thick, height, 5.6f), wall);
+        CreateBox(room.transform, "BrainHallBackWall", new Vector3(0f, height * 0.5f, 11f), new Vector3(width, height, thick), wall);
+        CreateBox(room.transform, "BrainHallDoorLeft", new Vector3(-1.75f, height * 0.5f, 5.4f), new Vector3(1.7f, height, thick), wall);
+        CreateBox(room.transform, "BrainHallDoorRight", new Vector3(1.75f, height * 0.5f, 5.4f), new Vector3(1.7f, height, thick), wall);
+        CreateBox(room.transform, "EntranceRoomCeiling", new Vector3(0f, height, -4.5f), new Vector3(width, thick, 5f), ceiling);
+        CreateBox(room.transform, "CorridorCeiling", new Vector3(0f, height, 1.7f), new Vector3(2.1f, thick, 7.4f), ceiling);
+        CreateBox(room.transform, "BrainHallCeiling", new Vector3(0f, height, 8.2f), new Vector3(width, thick, 5.6f), ceiling);
+        CreateBox(room.transform, "AccentNorth", new Vector3(0f, 1.2f, 10.92f), new Vector3(width - 0.5f, 0.07f, 0.02f), accent);
+        CreateBox(room.transform, "WindowPanel", new Vector3(0f, 1.85f, 10.91f), new Vector3(1.6f, 0.7f, 0.015f), accent);
 
         var marker = CreateBox(room.transform, "StartMark", new Vector3(0f, 0.008f, LearnerZ), new Vector3(0.46f, 0.012f, 0.46f), accent);
         var markerCollider = marker.GetComponent<Collider>();
@@ -839,6 +853,186 @@ public static class BrainLabSceneSetup
 
         if (brainBounds.HasValue)
             BuildPedestal(room.transform, brainBounds.Value, pedestal, accent);
+    }
+
+    static void EnsureDoorControl()
+    {
+        var room = GameObject.Find("LabRoom");
+        if (room == null)
+            return;
+
+        var oldDoor = room.transform.Find("BrainHallDoorPivot");
+        if (oldDoor != null)
+            Object.DestroyImmediate(oldDoor.gameObject);
+        var oldButton = room.transform.Find("DoorButton");
+        if (oldButton != null)
+            Object.DestroyImmediate(oldButton.gameObject);
+
+        var accent = AssetDatabase.LoadAssetAtPath<Material>("Assets/Project/Materials/Lab/LabAccent.mat");
+        var pedestal = AssetDatabase.LoadAssetAtPath<Material>("Assets/Project/Materials/Lab/LabPedestal.mat");
+        var pivot = new GameObject("BrainHallDoorPivot");
+        pivot.transform.SetParent(room.transform, false);
+        pivot.transform.position = new Vector3(-0.8f, 0f, 5.4f);
+        var leaf = CreateBox(pivot.transform, "DoorLeaf", new Vector3(0f, 1.2f, 5.4f), new Vector3(1.6f, 2.4f, 0.12f), pedestal != null ? pedestal : accent);
+        leaf.transform.SetParent(pivot.transform, false);
+        leaf.transform.localPosition = new Vector3(0.8f, 1.2f, 0f);
+        var doorCollider = leaf.GetComponent<BoxCollider>();
+        if (doorCollider != null)
+            doorCollider.isTrigger = false;
+        var doorBody = leaf.AddComponent<Rigidbody>();
+        doorBody.isKinematic = true;
+        doorBody.useGravity = false;
+        var door = pivot.AddComponent<BrainLabDoor>();
+        var doorSerialized = new SerializedObject(door);
+        doorSerialized.FindProperty("doorLeaf").objectReferenceValue = leaf.transform;
+        doorSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        var button = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        button.name = "DoorButton";
+        button.transform.SetParent(room.transform, false);
+        button.transform.position = new Vector3(-0.84f, 1.3f, 3.8f);
+        button.transform.localScale = Vector3.one * 0.18f;
+        if (button.GetComponent<Renderer>() != null && accent != null)
+            button.GetComponent<Renderer>().sharedMaterial = accent;
+        var interactable = button.AddComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable>();
+        var body = button.AddComponent<Rigidbody>();
+        body.isKinematic = true;
+        body.useGravity = false;
+        var buttonAction = button.AddComponent<BrainLabDoorButton>();
+        var buttonSerialized = new SerializedObject(buttonAction);
+        buttonSerialized.FindProperty("door").objectReferenceValue = door;
+        buttonSerialized.ApplyModifiedPropertiesWithoutUndo();
+        interactable.enabled = true;
+    }
+
+    static void EnsureStartMenu(Transform parent)
+    {
+        var oldMenu = parent.Find("StartMenu");
+        if (oldMenu != null)
+            Object.DestroyImmediate(oldMenu.gameObject);
+
+        var menu = new GameObject("StartMenu", typeof(RectTransform));
+        menu.transform.SetParent(parent, false);
+        menu.transform.position = new Vector3(0f, 1.55f, -4.15f);
+        menu.transform.rotation = Quaternion.identity;
+        menu.transform.localScale = Vector3.one * 0.002f;
+        var canvas = menu.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.worldCamera = FindEyeCamera();
+        canvas.additionalShaderChannels |= AdditionalCanvasShaderChannels.TexCoord1
+            | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
+        menu.AddComponent<GraphicRaycaster>();
+        menu.AddComponent<TrackedDeviceGraphicRaycaster>();
+        var background = menu.AddComponent<Image>();
+        background.color = new Color(0.06f, 0.10f, 0.16f, 0.96f);
+        menu.GetComponent<RectTransform>().sizeDelta = new Vector2(720f, 440f);
+
+        var titleObject = new GameObject("Title", typeof(RectTransform));
+        titleObject.transform.SetParent(menu.transform, false);
+        var titleRect = titleObject.GetComponent<RectTransform>();
+        titleRect.anchorMin = new Vector2(0.08f, 0.52f);
+        titleRect.anchorMax = new Vector2(0.92f, 0.92f);
+        titleRect.offsetMin = Vector2.zero;
+        titleRect.offsetMax = Vector2.zero;
+        var title = titleObject.AddComponent<TextMeshProUGUI>();
+        title.text = "АНАТОМИЧЕСКАЯ ЛАБОРАТОРИЯ";
+        title.fontSize = 36;
+        title.fontStyle = FontStyles.Bold;
+        title.alignment = TextAlignmentOptions.Center;
+        title.color = Color.white;
+        ApplyCyrillicFont(title);
+
+        var buttonObject = new GameObject("StartButton", typeof(RectTransform));
+        buttonObject.transform.SetParent(menu.transform, false);
+        var buttonRect = buttonObject.GetComponent<RectTransform>();
+        buttonRect.anchorMin = new Vector2(0.2f, 0.16f);
+        buttonRect.anchorMax = new Vector2(0.8f, 0.42f);
+        buttonRect.offsetMin = Vector2.zero;
+        buttonRect.offsetMax = Vector2.zero;
+        var buttonImage = buttonObject.AddComponent<Image>();
+        buttonImage.color = new Color(0.16f, 0.42f, 0.72f, 1f);
+        var button = buttonObject.AddComponent<Button>();
+        button.targetGraphic = buttonImage;
+
+        var buttonTextObject = new GameObject("Text", typeof(RectTransform));
+        buttonTextObject.transform.SetParent(buttonObject.transform, false);
+        var buttonTextRect = buttonTextObject.GetComponent<RectTransform>();
+        buttonTextRect.anchorMin = Vector2.zero;
+        buttonTextRect.anchorMax = Vector2.one;
+        buttonTextRect.offsetMin = Vector2.zero;
+        buttonTextRect.offsetMax = Vector2.zero;
+        var buttonText = buttonTextObject.AddComponent<TextMeshProUGUI>();
+        buttonText.text = "НАЧАТЬ";
+        buttonText.fontSize = 32;
+        buttonText.fontStyle = FontStyles.Bold;
+        buttonText.alignment = TextAlignmentOptions.Center;
+        buttonText.color = Color.white;
+        ApplyCyrillicFont(buttonText);
+
+        var startMenu = menu.AddComponent<BrainLabStartMenu>();
+        var serialized = new SerializedObject(startMenu);
+        serialized.FindProperty("startButton").objectReferenceValue = button;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static void EnsureChallengeMenu(Transform parent, BrainLabFindTask task)
+    {
+        var oldAnchor = parent.Find("ChallengeMenuAnchor");
+        if (oldAnchor != null)
+            Object.DestroyImmediate(oldAnchor.gameObject);
+        var oldMenu = parent.Find("ChallengeMenu");
+        if (oldMenu != null)
+            Object.DestroyImmediate(oldMenu.gameObject);
+
+        var menu = new GameObject("ChallengeMenu", typeof(RectTransform));
+        menu.transform.SetParent(parent, false);
+        var rect = menu.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(740f, 460f);
+        rect.localScale = Vector3.one * 0.0013f;
+        var canvas = menu.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.worldCamera = FindEyeCamera();
+        canvas.additionalShaderChannels |= AdditionalCanvasShaderChannels.TexCoord1
+            | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
+        menu.AddComponent<GraphicRaycaster>();
+        menu.AddComponent<TrackedDeviceGraphicRaycaster>();
+        var background = menu.AddComponent<Image>();
+        background.color = new Color(0.96f, 0.97f, 0.99f, 0.98f);
+
+        var title = CreateTmp("Title", menu.transform, 34, FontStyles.Bold, new Color(0.12f, 0.22f, 0.36f), TextAlignmentOptions.Center);
+        SetAnchored(title.rectTransform, new Vector2(0.08f, 0.74f), new Vector2(0.92f, 0.92f));
+        title.text = "ВЫБЕРИТЕ РЕЖИМ ПОИСКА";
+
+        var description = CreateTmp("Description", menu.transform, 23, FontStyles.Normal, new Color(0.2f, 0.27f, 0.36f), TextAlignmentOptions.Center);
+        SetAnchored(description.rectTransform, new Vector2(0.1f, 0.62f), new Vector2(0.9f, 0.73f));
+        description.text = "Выберите части мозга с помощью контроллера.";
+
+        var guidedButton = CreateChallengeButton(menu.transform, "GuidedButton", new Vector2(0.12f, 0.37f), new Vector2(0.88f, 0.56f),
+            "ОБУЧЕНИЕ: 3 ЧАСТИ", new Color(0.18f, 0.40f, 0.66f));
+        var speedButton = CreateChallengeButton(menu.transform, "SpeedButton", new Vector2(0.12f, 0.12f), new Vector2(0.88f, 0.31f),
+            "НА СКОРОСТЬ: 5 ЧАСТЕЙ", new Color(0.13f, 0.58f, 0.42f));
+
+        var challengeMenu = menu.AddComponent<BrainLabChallengeMenu>();
+        var serialized = new SerializedObject(challengeMenu);
+        serialized.FindProperty("task").objectReferenceValue = task;
+        serialized.FindProperty("guidedButton").objectReferenceValue = guidedButton;
+        serialized.FindProperty("speedButton").objectReferenceValue = speedButton;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        PlaceWorldCanvas(menu, new Vector3(0f, 1.42f, 6.35f), new Vector3(0f, 1.36f, LearnerZ));
+    }
+
+    static Button CreateChallengeButton(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, string label, Color color)
+    {
+        var buttonRect = CreateUiRect(name, parent, anchorMin, anchorMax, Vector2.zero, Vector2.zero);
+        var image = buttonRect.gameObject.AddComponent<Image>();
+        image.color = color;
+        var button = buttonRect.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        var text = CreateTmp("Text", buttonRect, 25, FontStyles.Bold, Color.white, TextAlignmentOptions.Center);
+        Stretch(text.rectTransform);
+        text.text = label;
+        return button;
     }
 
     static void BuildPedestal(Transform room, Bounds brainBounds, Material pedestal, Material accent)
@@ -897,7 +1091,7 @@ public static class BrainLabSceneSetup
         RenderSettings.fog = false;
 
         var skybox = AssetDatabase.LoadAssetAtPath<Material>(
-            "Assets/VRTemplateAssets/Materials/Skybox/Hub Skybox Blue 2.mat");
+            "Assets/Project/Materials/Skybox/Hub Skybox Blue 2.mat");
         if (skybox != null)
             RenderSettings.skybox = skybox;
     }
@@ -1030,7 +1224,8 @@ public static class BrainLabSceneSetup
         if (staleAnchor != null)
             Object.DestroyImmediate(staleAnchor.gameObject);
 
-        var steps = PickFindSteps(brainRoot);
+        var steps = PickFindSteps(brainRoot, 3);
+        var speedSteps = PickFindSteps(brainRoot, 5);
         var panel = CreateTaskPanel(parent, out var title, out var progress, out var prompt, out var feedback, out var button);
         var task = panel.AddComponent<BrainLabFindTask>();
         var serialized = new SerializedObject(task);
@@ -1040,22 +1235,27 @@ public static class BrainLabSceneSetup
         serialized.FindProperty("promptText").objectReferenceValue = prompt;
         serialized.FindProperty("feedbackText").objectReferenceValue = feedback;
         serialized.FindProperty("restartButton").objectReferenceValue = button;
-
-        var stepsProperty = serialized.FindProperty("steps");
-        stepsProperty.arraySize = steps.Count;
-        for (var i = 0; i < steps.Count; i++)
-        {
-            var element = stepsProperty.GetArrayElementAtIndex(i);
-            element.FindPropertyRelative("technicalBase").stringValue = steps[i].technicalBase;
-            element.FindPropertyRelative("russianName").stringValue = steps[i].russianName;
-            element.FindPropertyRelative("hint").stringValue = steps[i].hint;
-        }
+        serialized.FindProperty("taskCanvas").objectReferenceValue = panel.GetComponent<Canvas>();
+        PopulateTaskSteps(serialized.FindProperty("steps"), steps);
+        PopulateTaskSteps(serialized.FindProperty("speedSteps"), speedSteps);
 
         serialized.ApplyModifiedPropertiesWithoutUndo();
         return panel;
     }
 
-    static List<(string technicalBase, string russianName, string hint)> PickFindSteps(Transform brainRoot)
+    static void PopulateTaskSteps(SerializedProperty property, List<(string technicalBase, string russianName, string hint)> source)
+    {
+        property.arraySize = source.Count;
+        for (var i = 0; i < source.Count; i++)
+        {
+            var element = property.GetArrayElementAtIndex(i);
+            element.FindPropertyRelative("technicalBase").stringValue = source[i].technicalBase;
+            element.FindPropertyRelative("russianName").stringValue = source[i].russianName;
+            element.FindPropertyRelative("hint").stringValue = source[i].hint;
+        }
+    }
+
+    static List<(string technicalBase, string russianName, string hint)> PickFindSteps(Transform brainRoot, int count)
     {
         var present = new HashSet<string>();
         if (brainRoot != null)
@@ -1083,7 +1283,7 @@ public static class BrainLabSceneSetup
                 continue;
 
             picked.Add(candidate);
-            if (picked.Count == 3)
+            if (picked.Count == count)
                 break;
         }
 

@@ -1,79 +1,68 @@
 using TMPro;
 using UnityEngine;
 
+/// <summary>
+/// Shows what the learner points at on the training brain. The old one-line caption drawn over the model is
+/// replaced by the info card (BrainLabInfoCard) beside the model; this component stays in the scene as the
+/// manager's entry point so the scene set-up does not change.
+/// </summary>
 public class BrainStructureLabelDisplay : MonoBehaviour
 {
     [SerializeField] TextMeshProUGUI labelText;
     [SerializeField] Canvas canvas;
-    [SerializeField] Vector3 worldOffset = new(0f, 0.12f, 0f);
-    [SerializeField] float billboardSmoothing = 12f;
 
-    Transform _target;
-    Camera _camera;
+    BrainLabInfoCard _card;
+
+    /// <summary>The card beside the training brain (created on first use).</summary>
+    public BrainLabInfoCard Card
+    {
+        get
+        {
+            if (_card == null)
+                _card = BrainLabInfoCard.Create("BrainInfoCard");
+            return _card;
+        }
+    }
 
     void Awake()
     {
         if (labelText == null)
             labelText = GetComponentInChildren<TextMeshProUGUI>(true);
-
         if (canvas == null)
             canvas = GetComponent<Canvas>();
 
-        Hide();
+        // The caption over the model is retired: it covered the structure it named.
+        if (labelText != null)
+            labelText.gameObject.SetActive(false);
+        if (canvas != null)
+            canvas.enabled = false;
     }
 
-    void LateUpdate()
+    void OnDestroy()
     {
-        if (_target == null || labelText == null || !labelText.gameObject.activeSelf)
-            return;
-
-        transform.position = _target.position + worldOffset;
-        FaceCamera(snap: false);
+        if (_card != null)
+            Destroy(_card.gameObject);
     }
 
-    void FaceCamera(bool snap)
+    /// <summary>Card for a structure of the model whose bounds are <paramref name="model"/>.</summary>
+    public void ShowStructure(string technicalName, string displayName, Renderer target, Bounds model, bool followTarget)
     {
-        var cam = GetCamera();
-        if (cam == null)
+        if (!Application.isPlaying || target == null)
             return;
-
-        // Canvas faces its +Z. Point that side at the user so the caption is not mirrored.
-        var toCamera = cam.transform.position - transform.position;
-        if (toCamera.sqrMagnitude < 0.0001f)
-            return;
-
-        var targetRotation = Quaternion.LookRotation(toCamera.normalized, Vector3.up);
-        transform.rotation = snap
-            ? targetRotation
-            : Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * billboardSmoothing);
+        Card.Show(technicalName, displayName, target, model, followTarget);
     }
 
-    Camera GetCamera()
-    {
-        if (_camera != null && _camera.isActiveAndEnabled)
-            return _camera;
-
-        _camera = Camera.main;
-        return _camera;
-    }
-
+    /// <summary>Kept for callers that only know a name and a transform.</summary>
     public void Show(string russianLabel, Transform target)
     {
-        if (labelText == null)
-            return;
-
-        _target = target;
-        labelText.text = russianLabel;
-        labelText.gameObject.SetActive(true);
-        gameObject.SetActive(true);
-        transform.position = target.position + worldOffset;
-        FaceCamera(snap: true);
+        var renderer = target != null ? target.GetComponent<Renderer>() : null;
+        if (renderer != null)
+            ShowStructure(target.name, russianLabel, renderer, renderer.bounds, followTarget: true);
     }
 
     public void Hide()
     {
-        _target = null;
-        if (labelText != null)
-            labelText.gameObject.SetActive(false);
+        if (_card != null)
+            _card.Hide();
     }
 }
